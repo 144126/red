@@ -115,6 +115,7 @@ type Pt = {
 
 const KEYWORD_KEYS = [
 	's',
+	'em', // the embedding model, so the sweeper can find vectors an older one made
 	't',
 	'r',
 	'c',
