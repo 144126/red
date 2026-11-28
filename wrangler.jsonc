@@ -168,11 +168,7 @@
 		{ "binding": "SNAPSHOTS", "bucket_name": "x2-snapshots", "remote": true }
 	],
 	"routes": [
-		{ "pattern": "red9.me", "custom_domain": true },
-		{ "pattern": "red.apexlinks.org", "custom_domain": true },
-		{ "pattern": "x3.apexlinks.org", "custom_domain": true },
-		{ "pattern": "x2.apexlinks.org", "custom_domain": true },
-		{ "pattern": "y2.apexlinks.org", "custom_domain": true }
+		{ "pattern": "red9.me", "custom_domain": true }
 	],
 	"workers_dev": true,
 	"preview_urls": true,
