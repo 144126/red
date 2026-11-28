@@ -60,8 +60,13 @@ async function settle(env: AiEnv, id: string, es: number): Promise<void> {
 	await set_payload(env, id, same ? { es: 0, em: EM } : { em: EM });
 }
 
-// stale text, or a vector from an older model: both need embedding again
-const STALE = { should: [range('es', 1), { must_not: [{ key: 'em', match: { value: EM } }] }] };
+// stale text, or a vector from an older model: both need embedding again. Messages and the like
+// share this collection and have no `em` either, so the types with text are named or they would
+// crowd profiles out of the batch.
+const STALE = {
+	must: [{ key: 's', match: { any: ['u', 'g', 'w', 'po'] } }],
+	should: [range('es', 1), { must_not: [{ key: 'em', match: { value: EM } }] }]
+};
 
 /** embeds up to k stale points in one request; returns how many got a vector */
 export async function sweep(env: AiEnv, k = 8): Promise<number> {
