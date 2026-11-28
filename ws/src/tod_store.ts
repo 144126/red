@@ -36,7 +36,7 @@ import { get_user } from '../../src/lib/server/user';
 import { uuid_from, get_secret, type QEnv } from '../../src/lib/server/qdrant';
 import { archive_tod_msg } from '../../src/lib/server/chat';
 import { encrypt_text } from '../../src/lib/server/msg_crypto';
-import type { Message } from '../../src/lib/types';
+import type { Message, MessageRelease } from '../../src/lib/types';
 
 export type TodEvent = Readonly<{
 	type: 't'; // dedicated game event
@@ -54,7 +54,7 @@ export type TodNotice = Readonly<{
 
 type TodDelivery = Readonly<{
 	e: TodEvent; // revision hint, contains no prompt or answer
-	m: readonly Message[]; // encrypted messages awaiting archive
+	m: readonly (Message | MessageRelease)[]; // encrypted messages awaiting archive, then releases
 	n: readonly [TodNotice | null, TodNotice | null]; // attention label by player
 	s: boolean; // event delivered to both hubs
 	x?: readonly [TodNerveDelta | null, TodNerveDelta | null]; // nerve change by player
@@ -358,17 +358,20 @@ async function effect_messages(
 	actor: string,
 	sealed: string,
 	now: number
-): Promise<Message[]> {
+): Promise<(Message | MessageRelease)[]> {
 	if (!x.length) return [];
 	if (!('w' in g)) throw new Error('tod_bad_effect');
-	const out: Message[] = [];
+	const out: (Message | MessageRelease)[] = [];
 	const c = players.join('|');
+	// holds every card of a game against unsending until the release below is archived
+	const lk = await uuid_from(`tod-over:${g.i}`);
 	for (const [index, effect] of x.entries()) {
 		const d = now + index;
 		if (effect.k === 't') {
 			const turn = effect.t;
 			out.push({
 				s: 'm',
+				lk,
 				id: await uuid_from(`tod:${g.i}:${turn.n}`),
 				c,
 				f: players[turn.p],
@@ -392,6 +395,7 @@ async function effect_messages(
 		} else if (effect.k === 'y' || effect.k === 'o') {
 			out.push({
 				s: 'm',
+				lk,
 				id: await uuid_from(`tod:${g.i}:${effect.n}:${effect.k}`),
 				c,
 				f: players[effect.p],
@@ -403,6 +407,7 @@ async function effect_messages(
 		} else if (effect.k === 'h') {
 			out.push({
 				s: 'm',
+				lk,
 				id: await uuid_from(`tod:${g.i}:${effect.n}:h`),
 				c,
 				f: players[effect.p],
@@ -414,6 +419,7 @@ async function effect_messages(
 		} else if (effect.k === 'e') {
 			out.push({
 				s: 'm',
+				lk,
 				id: await uuid_from(`tod:${g.i}:${effect.n}:e`),
 				c,
 				f: players[effect.p],
@@ -425,6 +431,7 @@ async function effect_messages(
 		} else {
 			out.push({
 				s: 'm',
+				lk,
 				id: await uuid_from(`tod:${g.i}:result`),
 				c,
 				f: actor,
@@ -442,6 +449,8 @@ async function effect_messages(
 			});
 		}
 	}
+	// the game is over: this one record lets all its cards go
+	if (g.s === 'f') out.push({ s: 'lr', id: lk, d: now });
 	return out;
 }
 

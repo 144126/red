@@ -1,4 +1,4 @@
-import type { Message } from '../types';
+import type { Message, MessageRelease } from '../types';
 import { msg_kind, KIND_LABEL } from '../types';
 import {
 	ensure,
@@ -79,7 +79,7 @@ export async function send_msg(env: QEnv, from: string, to: string, d: Draft): P
 	return store(env, { c: conv_id(from, to), f: from, t: to }, d);
 }
 
-export async function archive_tod_msg(env: QEnv, message: Message): Promise<void> {
+export async function archive_tod_msg(env: QEnv, message: Message | MessageRelease): Promise<void> {
 	if (await retrieve_one(env, message.id, false, true)) return;
 	await ensure(env);
 	await upsert(env, [
