@@ -74,7 +74,7 @@ describe('Talk', () => {
 	it('leads with the one button that starts a match', () => {
 		render(Talk, { props: { data: { user: null } } });
 		expect(screen.getByRole('button', { name: /start talking/ })).toBeInTheDocument();
-		expect(screen.getByText(/who get you/)).toBeInTheDocument();
+		expect(screen.getByText(/talk to someone/)).toBeInTheDocument();
 	});
 
 	it('mints a session and opens the lobby socket when you press start', async () => {
@@ -92,7 +92,7 @@ describe('Talk', () => {
 		render(Talk, { props: { data: { user } } });
 		await fireEvent.click(screen.getByRole('button', { name: /start talking/ }));
 		await vi.waitFor(() =>
-			expect(screen.getByText(/could not reach the matching service/)).toBeInTheDocument()
+			expect(screen.getByText(/couldn’t connect right now/)).toBeInTheDocument()
 		);
 	});
 
@@ -126,14 +126,14 @@ describe('Talk', () => {
 	it('asks your gender once, only when you filter and red does not know it', async () => {
 		render(Talk, { props: { data: { user } } });
 		await fireEvent.click(screen.getByRole('button', { name: /start talking/ }));
-		expect(screen.queryByText('and you are?')).toBeNull();
+		expect(screen.queryByText('what about you?')).toBeNull();
 	});
 
 	it('asks before filtering when your gender is unknown, then starts', async () => {
 		render(Talk, { props: { data: { user } } });
 		await fireEvent.click(screen.getByRole('button', { name: 'guys' }));
 		await fireEvent.click(screen.getByRole('button', { name: /start talking/ }));
-		expect(screen.getByText('and you are?')).toBeInTheDocument();
+		expect(screen.getByText('what about you?')).toBeInTheDocument();
 		await fireEvent.click(screen.getByRole('button', { name: 'a girl' }));
 		await vi.waitFor(() => expect(lobby().url).toBe('ws://x/match?w=m'));
 		expect(fetch).toHaveBeenCalledWith('/api/profile', expect.objectContaining({ method: 'POST' }));

@@ -74,16 +74,16 @@
 
 <svelte:head>
 	<link rel="canonical" href="https://red9.me/board" />
-	<title>red — the board</title>
+	<title>board · red</title>
 	<meta
 		name="description"
-		content="say what you feel, anonymously. search posts by feeling, or find the ones that sound like you."
+		content="post what's on your mind anonymously, or search posts from people going through the same thing."
 	/>
 </svelte:head>
 
 <div class="mx-auto w-full max-w-[640px]">
 	<p class="eyebrow mb-1">the board</p>
-	<h1 class="h1 mb-5">say what you feel.</h1>
+	<h1 class="h1 mb-5">say what’s on your mind.</h1>
 
 	<form
 		onsubmit={(e) => {
@@ -96,7 +96,7 @@
 				class="w-full resize-none bg-transparent text-[15px] leading-relaxed text-ink outline-none placeholder:text-mute"
 				rows="3"
 				maxlength={1000}
-				placeholder="anything, to everyone…"
+				placeholder="write something…"
 				bind:value={x}></textarea>
 			<div class="mt-2 flex items-center justify-between">
 				<button
@@ -123,7 +123,7 @@
 		<input
 			class="min-w-0 flex-1"
 			type="search"
-			placeholder="search by feeling: moved cities, can't sleep, happy today…"
+			placeholder="search posts: moved cities, can’t sleep, good day…"
 			aria-label="search posts"
 			bind:value={q}
 			oninput={typed}
@@ -138,16 +138,16 @@
 
 	{#if note === 'no_profile'}
 		<p class="mt-10 text-center text-[13px] text-mute">
-			<a class="text-accent" href="/">tell red who you are first</a>, then it can find posts like
-			you.
+			<a class="text-accent" href="/">tell red a bit about yourself first</a> so it can find posts
+			like yours.
 		</p>
 	{:else if note === 'down'}
 		<p class="mt-10 text-center text-[13px] text-mute">
-			search is resting — try again in a minute.
+			search is busy right now — try again in a minute.
 		</p>
 	{:else if shown.length === 0}
 		<p class="mt-10 text-center text-[13px] text-mute">
-			{found ? 'nothing like that yet — post the first one' : 'nothing here yet. be the first.'}
+			{found ? 'nothing like that yet — want to post it?' : 'nothing here yet — be the first to post.'}
 		</p>
 	{/if}
 

@@ -72,10 +72,10 @@
 	<h1 class="h1">talk to red</h1>
 	<p class="max-w-prose text-base leading-relaxed text-ink-soft">
 		{#if phase === 'live'}
-			talk. it hears you while it speaks — cut in whenever.
+			go ahead and talk — you can interrupt anytime.
 		{:else}
-			talk to red. it asks about you and writes who you are into your description, so it can find
-			people like you. it asks before adding anything personal, and you can change every word.
+			have a quick voice chat with red. it’ll get to know you and help write your bio so you get
+			better matches — and it always asks before adding anything personal.
 		{/if}
 	</p>
 
@@ -102,7 +102,7 @@
 		<div class="border-t border-line pt-3">
 			<label class="eyebrow text-ink-soft" for="bot-about">your description</label>
 			{#key learned}
-				{#if learned}<p class="reveal text-sm text-ink">red just added to this</p>{/if}
+				{#if learned}<p class="reveal text-sm text-ink">updated from your chat</p>{/if}
 			{/key}
 			<DescriptionBox id="bot-about" value={about} />
 		</div>

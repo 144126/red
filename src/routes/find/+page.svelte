@@ -71,17 +71,17 @@
 
 <svelte:head>
 	<link rel="canonical" href="https://red9.me/find" />
-	<title>red find — meet people who share your interests</title>
+	<title>find people · red</title>
 	<meta
 		name="description"
-		content="search red by what someone is actually into — interests, age, and location — instead of whoever is nearest. no signup needed to look."
+		content="find people on red by what they're into, their age, or where they live. no account needed to browse."
 	/>
 </svelte:head>
 
 <section>
 	<div class="eyebrow">find people</div>
 	<h1 class="display mt-2 mb-5 text-[clamp(24px,4vw,34px)] leading-[0.98]">
-		search for <em class="not-italic text-accent">someone</em> specific.
+		find <em class="not-italic text-accent">people</em> by what they’re into.
 	</h1>
 
 	<div class="flex flex-row gap-2 sm:gap-3">
@@ -92,7 +92,7 @@
 			/>
 			<input
 				class="w-full py-2.5 pr-3 pl-9 text-[13px]"
-				placeholder="search by vibe, craft, interests…"
+				placeholder="search by interests, hobbies, or keywords…"
 				bind:value={q}
 				onkeydown={(e) => e.key === 'Enter' && search()}
 			/>

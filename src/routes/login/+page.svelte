@@ -67,12 +67,12 @@
 <section class="reveal mx-auto mt-[8vh] max-w-[380px]">
 	<div class="eyebrow">red · {mode === 'login' ? 'sign in' : 'join'}</div>
 	<h1 class="display mt-4 whitespace-pre-line text-[clamp(26px,5vw,38px)] leading-[0.96]">
-		{mode === 'login' ? 'welcome\nback' : 'begin\nhere'}
+		{mode === 'login' ? 'welcome\nback' : 'create\naccount'}
 	</h1>
 	<p class="mt-5 text-[13px] leading-[1.6] text-ink-soft">
 		{mode === 'login'
-			? 'your threads are waiting.'
-			: "one card, matched by what you're into — not what you look like."}
+			? 'pick up your chats and rooms.'
+			: 'save your chats and rooms across devices.'}
 	</p>
 
 	<a class="btn btn-amber mt-5 w-full" href={google_href()}>continue with google</a>

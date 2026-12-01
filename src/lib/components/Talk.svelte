@@ -159,7 +159,7 @@
 		phase = 'searching';
 		const r = await fetch('/api/wstoken', { method: 'POST' }).catch(() => null);
 		if (!r?.ok) {
-			err = 'could not reach the matching service — try again.';
+			err = 'couldn’t connect right now — try again.';
 			phase = 'idle';
 			return;
 		}
@@ -195,7 +195,7 @@
 		lobby.onclose = () => {
 			lobby = null;
 			if (phase === 'searching') {
-				err = 'the matching service dropped — try again.';
+				err = 'lost connection — try again.';
 				phase = 'idle';
 			}
 		};
@@ -355,16 +355,16 @@
 			<p class="text-[13px] text-mute">
 				{waiting > 1
 					? `${waiting} people looking right now`
-					: 'you are first in the queue — hang on'}
+					: 'you’re first in line — hang tight'}
 			</p>
 			{#if parked}
 				<p class="flex items-center gap-1.5 text-[12.5px] text-accent">
-					<Check size={13} /> we'll ping you when someone's around — you can close this.
+					<Check size={13} /> we’ll notify you as soon as someone joins — feel free to close this tab.
 				</p>
 			{:else}
 				<button class="btn" onclick={park} disabled={parking}>
 					<BellRing size={13} />
-					{parking ? 'setting up…' : 'notify me when someone matches with me'}
+					{parking ? 'setting up…' : 'notify me when someone’s ready'}
 				</button>
 			{/if}
 			{#if park_err}<p class="max-w-[320px] text-[12px] text-danger">{park_err}</p>{/if}
@@ -374,12 +374,11 @@
 		<div class="reveal flex w-full max-w-[520px] flex-col items-center gap-5">
 			<div class="eyebrow">red</div>
 			<h1 class="display text-[clamp(30px,6vw,54px)]">
-				meet people<br /><em class="text-accent not-italic">who get you</em>.
+				talk to someone<br /><em class="text-accent not-italic">new</em>.
 			</h1>
 			<p class="text-[14px] leading-[1.6] text-ink-soft">
-				one tap, one real person, voice or video. red pairs you with whoever is waiting and closest
-				to how you see things, and tells you why. add interests to help red find common ground. you
-				can choose a country and state, and keep talking by message after the call.
+				jump on a quick voice or video call with someone who shares your interests. pick a country
+				if you want, and keep messaging after the call if you click.
 			</p>
 			<div class="w-full text-left">
 				<label class="eyebrow" for="talk-interests">your interests</label>
@@ -404,7 +403,7 @@
 			</div>
 			{#if asking}
 				<div class="card flex w-full flex-col items-center gap-2" role="group">
-					<p class="text-[13px] text-ink">and you are?</p>
+					<p class="text-[13px] text-ink">what about you?</p>
 					<div class="flex gap-2">
 						<button class="btn" onclick={() => set_gender('f')}>a girl</button>
 						<button class="btn" onclick={() => set_gender('m')}>a guy</button>
@@ -417,7 +416,7 @@
 				<div class="card flex w-full items-center gap-3 text-left">
 					<div class="min-w-0 flex-1">
 						<p class="text-[13px] text-ink">you talked to {peer.name}</p>
-						<p class="text-[11.5px] text-mute">keep it going in a thread?</p>
+						<p class="text-[11.5px] text-mute">want to keep talking?</p>
 					</div>
 					<a class="btn shrink-0" href="/chat/{peer.id}"><MessageSquare size={13} /> message</a>
 				</div>
@@ -439,7 +438,7 @@
 			</div>
 			{#if err}<p class="text-[12px] text-danger">{err}</p>{/if}
 			<p class="text-[11.5px] text-mute">
-				no signup — you get an account the moment you press it, and you can link a real one later.
+				no signup needed — just tap to start. you can save your account later.
 			</p>
 		</div>
 	{/if}

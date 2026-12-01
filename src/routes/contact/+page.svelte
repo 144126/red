@@ -1,23 +1,21 @@
 <svelte:head>
-	<title>contact red — feedback and help</title>
-	<meta name="description" content="share feedback, report a problem, or ask for help with red." />
+	<title>contact · red</title>
+	<meta name="description" content="send feedback, report a bug, or ask for help on red." />
 	<link rel="canonical" href="https://red9.me/contact" />
 </svelte:head>
 
 <section class="mx-auto max-w-3xl py-6">
-	<h1 class="h1">contact red</h1>
+	<h1 class="h1">contact</h1>
 	<p class="mt-4 text-ink-soft">
-		Have a question, an idea, or a problem with red? Use the feedback button at the top of this page
-		to tell us. You can open it from anywhere in the app, so you don’t have to leave the page where
-		you found a problem.
+		got a question, an idea, or ran into a bug? hit the feedback button at the top of the page from
+		anywhere on red.
 	</p>
 	<p class="mt-4 text-ink-soft">
-		Describe what you were trying to do and what happened. If something went wrong, include the
-		steps that led to it. The form also sends the path of the page you are on. Please don’t include
-		passwords, payment details, or other sensitive information in your message.
+		let us know what you were trying to do and what happened. the form automatically includes the
+		page you’re on, so you don’t need to copy the link. just don’t put passwords or payment details
+		in there.
 	</p>
 	<p class="mt-4 text-ink-soft">
-		To report someone after a random call, use the report option in the call screen. Feedback helps
-		us understand what needs attention, but it is not an emergency service.
+		to report someone during or after a call, use the report button right on the call screen.
 	</p>
 </section>

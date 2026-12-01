@@ -110,10 +110,10 @@
 
 <svelte:head>
 	<link rel="canonical" href="https://red9.me/rooms" />
-	<title>red rooms — see what's live before you join</title>
+	<title>chat rooms · red</title>
 	<meta
 		name="description"
-		content="browse red's live conversation rooms by topic. read or join one without an account — text, voice, and video rooms built around real interests."
+		content="join live text, voice, and video chat rooms by topic on red. no account needed to look around."
 	/>
 </svelte:head>
 
@@ -206,7 +206,7 @@
 			{/each}
 		</ul>
 	{:else if searching === false && q}
-		<p class="mt-6 text-[13px] text-faint">nothing matched. start the room yourself.</p>
+		<p class="mt-6 text-[13px] text-faint">no rooms matched — want to start one?</p>
 	{/if}
 </section>
 
@@ -230,7 +230,7 @@
 		<textarea
 			bind:value={description}
 			rows="3"
-			placeholder="what is this room about? this is what people search against."></textarea>
+			placeholder="what’s this room about? people will find it using this."></textarea>
 		<div
 			class="flex min-h-[38px] flex-wrap items-center gap-2 rounded-[10px] border border-line bg-panel-solid px-3 py-2 transition-colors duration-300 focus-within:border-accent"
 		>
@@ -301,6 +301,6 @@
 			{/each}
 		</ul>
 	{:else}
-		<p class="mt-4 text-[13px] text-faint">nothing yet — search above, or start your own.</p>
+		<p class="mt-4 text-[13px] text-faint">you haven’t joined any rooms yet. search above or start one.</p>
 	{/if}
 </section>
