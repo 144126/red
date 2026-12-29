@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="find" android:shortcutShortLabel="@string/go_find" android:icon="@mipmap/ic_launcher">
+        <intent android:action="android.intent.action.VIEW" android:data="https://red9.me/find" android:targetPackage="me.red9.app" android:targetClass="me.red9.app.Main" />
+    </shortcut>
+    <shortcut android:shortcutId="chats" android:shortcutShortLabel="@string/go_chats" android:icon="@mipmap/ic_launcher">
+        <intent android:action="android.intent.action.VIEW" android:data="https://red9.me/chats" android:targetPackage="me.red9.app" android:targetClass="me.red9.app.Main" />
+    </shortcut>
+    <shortcut android:shortcutId="rooms" android:shortcutShortLabel="@string/go_rooms" android:icon="@mipmap/ic_launcher">
+        <intent android:action="android.intent.action.VIEW" android:data="https://red9.me/rooms" android:targetPackage="me.red9.app" android:targetClass="me.red9.app.Main" />
+    </shortcut>
+</shortcuts>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="name" translatable="false">red</string>
+    <string name="go_find" translatable="false">Find</string>
+    <string name="go_chats" translatable="false">Chats</string>
+    <string name="go_rooms" translatable="false">Rooms</string>
+    <color name="theme">#e11d2e</color>
+    <color name="ground">#0b0b0c</color>
+    <style name="app" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/ground</item>
+        <item name="android:colorAccent">#e11d2e</item>
+    </style>
+</resources>

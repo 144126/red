@@ -70,7 +70,7 @@
 
 <div class="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col gap-6 py-6">
 	<h1 class="h1">talk to red</h1>
-	<p class="max-w-prose text-base leading-relaxed text-ink-soft">
+	<p class="max-w-prose leading-relaxed text-ink-soft">
 		{#if phase === 'live'}
 			go ahead and talk — you can interrupt anytime.
 		{:else}

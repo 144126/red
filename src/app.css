@@ -155,9 +155,6 @@ body {
 
 body {
 	background-color: var(--color-base);
-	background-image: linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
-	background-size: 25vw 100%;
-	background-attachment: fixed;
 	color: var(--color-ink);
 	font-family: var(--font-ui);
 	font-size: 13.5px;
@@ -198,9 +195,6 @@ body {
 
 @media (max-width: 640px) {
 	@layer components {
-		body {
-			background-size: 50vw 100%;
-		}
 		.wrap {
 			@apply px-3.5;
 		}

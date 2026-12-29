@@ -34,7 +34,7 @@
 	<header class="flex flex-wrap items-start justify-between gap-5">
 		<div class="space-y-3">
 			<h1 class="h1">services</h1>
-			<p class="max-w-prose text-base leading-relaxed text-ink-soft">
+			<p class="max-w-prose leading-relaxed text-ink-soft">
 				find someone who can help. offer what you do.
 			</p>
 		</div>
@@ -58,7 +58,7 @@
 			value={data.q}
 			maxlength="200"
 			placeholder="what do you need help with?"
-			class="min-h-11 min-w-0 flex-1 text-base"
+			class="min-h-11 min-w-0 flex-1"
 		/>
 		<button class={action} type="submit"><Search size={16} /> search</button>
 		{#if data.q || data.c}<a class={action} href={resolve('/services')}>show all</a>{/if}
@@ -106,7 +106,7 @@
 							required
 							maxlength="80"
 							placeholder="e.g. i build fast websites"
-							class="min-h-11 text-base"
+							class="min-h-11"
 						/>
 					</div>
 					<div class="space-y-2">
@@ -118,7 +118,7 @@
 							required
 							maxlength="2000"
 							rows="5"
-							class="text-base leading-relaxed"
+							class="leading-relaxed"
 							placeholder="say what you do, who it's for, and what they get"
 							>{selected?.a ?? ''}</textarea
 						>
@@ -132,7 +132,7 @@
 							value={selected?.p ?? ''}
 							maxlength="80"
 							placeholder="e.g. from $150, or let's discuss"
-							class="min-h-11 text-base"
+							class="min-h-11"
 						/>
 					</div>
 					<div class="flex flex-wrap gap-3">
@@ -149,7 +149,7 @@
 
 	{#if data.e}
 		<div class="card space-y-4 p-6" role="alert">
-			<p class="text-base text-danger">{data.e}</p>
+			<p class="text-danger">{data.e}</p>
 			<a class={action} href={resolve('/services')}>try again</a>
 		</div>
 	{:else if data.l.length}
@@ -158,12 +158,12 @@
 				<li class="card space-y-4 p-6">
 					<div class="flex flex-wrap items-baseline justify-between gap-3">
 						<h2 class="min-w-0 break-words text-xl font-medium">{service.n}</h2>
-						{#if service.p}<span class="break-words text-base text-ink-soft tabular-nums"
+						{#if service.p}<span class="break-words text-ink-soft tabular-nums"
 								>{service.p}</span
 							>{/if}
 					</div>
 					<p
-						class="max-w-prose whitespace-pre-wrap break-words text-base leading-relaxed text-ink-soft"
+						class="max-w-prose whitespace-pre-wrap break-words leading-relaxed text-ink-soft"
 					>
 						{service.a}
 					</p>
@@ -208,7 +208,7 @@
 			<h2 class="text-xl">
 				{data.q ? 'no services found here' : 'be the first to offer a service'}
 			</h2>
-			<p class="max-w-prose text-base leading-relaxed text-ink-soft">
+			<p class="max-w-prose leading-relaxed text-ink-soft">
 				{data.q
 					? 'try different words or look through more services.'
 					: 'have a skill someone needs? tell people what you do and let them message you.'}

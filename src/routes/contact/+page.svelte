@@ -7,7 +7,7 @@
 <section class="mx-auto max-w-3xl py-6">
 	<h1 class="h1">contact</h1>
 	<p class="mt-4 text-ink-soft">
-		got a question, an idea, or ran into a bug? hit the feedback button at the top of the page from
+		got a question, an idea, or ran into a bug? hit the feedback button from
 		anywhere on red.
 	</p>
 	<p class="mt-4 text-ink-soft">

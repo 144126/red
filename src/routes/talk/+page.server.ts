@@ -4,5 +4,5 @@ import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	const user = locals.user ? await get_user(env, locals.user.id) : null;
-	return { about: user?.a ?? '', gender: user?.r ?? '' };
+	return { about: user?.a ?? '', interests: user?.i ?? [], gender: user?.r ?? '' };
 };
