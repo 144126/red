@@ -46,6 +46,7 @@ public final class Main extends Activity {
         else win.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
         root = new FrameLayout(this);
         root.setFocusableInTouchMode(true);
+        root.setDefaultFocusHighlightEnabled(false); // it would tint the whole screen after a key press
         setContentView(root);
         root.setOnApplyWindowInsetsListener((v, in) -> { fit(in); return in; });
         root.addOnLayoutChangeListener((v, l, t, r, bt, a, c, d, e) -> { if (r - l != w || bt - t != h) fit(root.getRootWindowInsets()); });
