@@ -1,0 +1,10 @@
+[
+	{
+		"relation": ["delegate_permission/common.handle_all_urls"],
+		"target": {
+			"namespace": "android_app",
+			"package_name": "me.red9.app",
+			"sha256_cert_fingerprints": ["98:29:AB:2C:68:A7:0E:AE:7F:4A:70:3C:57:49:F3:7A:53:01:27:47:5D:91:71:DB:20:3C:99:16:F8:4F:45:07"]
+		}
+	}
+]
