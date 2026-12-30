@@ -110,7 +110,8 @@
 		}).catch(() => null);
 		busy = false;
 		if (r?.ok) return void (await ondone());
-		if (r?.status === 403 || n < ADULT) minor = true;
+		const why = (await r?.json().catch(() => null)) as { message?: string } | null;
+		if (why?.message === 'minor') minor = true;
 		else err = 'that didn’t save. check your connection and try again.';
 	}
 </script>

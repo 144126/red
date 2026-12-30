@@ -174,7 +174,7 @@ impl Page for Rooms {
                         icon("search", 15.0, "absolute top-1/2 left-3 -translate-y-1/2 text-faint"),
                     ]),
                     div("btn btn-amber disabled:opacity-50", [icon("search", 15.0, "")]).label("search rooms").tap(on(|p: &mut Rooms, a| p.search(a))).off(self.busy),
-                    super::find::filter_button(n, "room filters").tap(on(|p: &mut Rooms, _| p.filters = true)),
+                    super::find::filter_button("btn btn-icon relative", n, "room filters").tap(on(|p: &mut Rooms, _| p.filters = true)),
                 ]),
                 if !found.is_empty() { div("mt-4 grid grid-cols-1 gap-2.5", found) }
                 else if self.busy || self.q.is_empty() { none() }

@@ -1,6 +1,7 @@
 //! The front page: a call with someone new (src/lib/components/Talk.svelte) or with red's ai
 //! (src/lib/components/Chatbot.svelte), which is all that /chatbot shows.
 use super::parts::*;
+use super::start::{self, HasStart, Start};
 use super::*;
 use crate::app::on;
 use crate::call::{self, Stranger};
@@ -29,7 +30,8 @@ pub struct Home {
     only: bool,
     ai: bool,
     ready: bool,
-    asked: bool, // for an account that lives on this phone
+    shut: bool, // nobody is met before they said who they are and how old
+    start: Start,
     auto: bool,
     // the lobby
     phase: Phase,
@@ -71,6 +73,11 @@ impl HasPlace for Home {
         &mut self.place
     }
 }
+impl HasStart for Home {
+    fn start(&mut self) -> &mut Start {
+        &mut self.start
+    }
+}
 impl HasTags for Home {
     fn tags(&mut self) -> &mut Tags {
         &mut self.tags
@@ -107,7 +114,7 @@ const LOST: &str = "lost connection — try again.";
 impl Home {
     pub fn new(path: &str) -> Home {
         let p = path.split('?').next().unwrap();
-        Home { only: p != "/", ai: p == "/chatbot", auto: !net::param(path, "talk").is_empty(), no_cam: kept("talk-cam") == "0", want: Some(kept("talk-want")).filter(|w| w == "f" || w == "m").unwrap_or("a".into()), ..Default::default() }
+        Home { only: p != "/talk", ai: p == "/chatbot", auto: !net::param(path, "talk").is_empty(), no_cam: kept("talk-cam") == "0", want: Some(kept("talk-want")).filter(|w| w == "f" || w == "m").unwrap_or("a".into()), ..Default::default() }
     }
     fn stop(&mut self) {
         if let Some(s) = self.sock.take() {
@@ -115,7 +122,7 @@ impl Home {
         }
         self.phase = if self.peer.is_some() { Phase::Ended } else { Phase::Idle };
     }
-    fn start(&mut self, a: &mut App) {
+    fn begin(&mut self, a: &mut App) {
         if self.want != "a" && self.gender.is_empty() {
             self.asking = true;
             return;
@@ -194,7 +201,7 @@ impl Home {
                 return;
             }
             (p.gender, p.asking) = (g.into(), false);
-            p.start(a);
+            p.begin(a);
         });
     }
 
@@ -309,7 +316,7 @@ impl Home {
                     p.no_cam = !p.no_cam;
                     let _ = std::fs::write(net::file("talk-cam"), if p.no_cam { "0" } else { "1" });
                 })),
-                div("btn btn-amber min-h-[52px] !px-7 !text-[15px]", [icon("mic", 16.0, ""), t("", if self.phase == Phase::Ended { "talk to someone else" } else { "start talking" })]).tap(on(|p: &mut Home, a| p.start(a))),
+                div("btn btn-amber min-h-[52px] !px-7 !text-[15px]", [icon("mic", 16.0, ""), t("", if self.phase == Phase::Ended { "talk to someone else" } else { "start talking" })]).tap(on(|p: &mut Home, a| p.begin(a))),
             ]),
             if self.err.is_empty() { none() } else { t("text-[12px] text-danger", self.err.clone()) },
             div("w-full text-left", [over("", "your interests"), interests::<Home>(&self.tags)]),
@@ -427,14 +434,11 @@ impl Page for Home {
         if d["interests"].is_array() {
             self.tags.fill(&d["interests"]);
         }
-        self.ready = true;
-        if !a.signed_in() && !self.only && !self.auto && !self.asked {
-            self.asked = true;
-            a.api::<Home>("POST", "/api/auth/device", Value::Null, |_, a, r| if r.ok() { a.reload() });
-        }
+        self.start.fill(&d["interests"], &d["age"]);
+        (self.ready, self.shut) = (true, !self.only && d["ready"] != true);
         // back from the "someone wants to talk" alert: a button here would waste the moment
-        if std::mem::take(&mut self.auto) {
-            self.start(a);
+        if std::mem::take(&mut self.auto) && !self.shut {
+            self.begin(a);
         }
     }
     fn typed(&mut self, a: &mut App, k: &str, v: &str) {
@@ -442,13 +446,20 @@ impl Page for Home {
             self.tags.tag = v.into();
             return;
         }
+        if k != "about" {
+            return self.start.typed(k, v);
+        }
         (self.about, self.status) = (v.into(), "");
         a.cancel(self.timer);
         self.timer = a.after_page::<Home>(2160, |p, a| p.save(a));
     }
     fn enter(&mut self, a: &mut App, k: &str) {
-        if k == "tag" {
-            add_interest(self, a);
+        match k {
+            "tag" => add_interest(self, a),
+            "word" if self.start.blank() => {}
+            "word" => self.start.typed("word", ","),
+            "years" => start::save(self, a),
+            _ => {}
         }
     }
     fn leave(&mut self, a: &mut App) {
@@ -464,7 +475,7 @@ impl Page for Home {
             self.stop();
             self.paused = !a.shown;
         } else if is && std::mem::take(&mut self.paused) && self.phase == Phase::Idle {
-            self.start(a);
+            self.begin(a);
         }
         if !is && a.shown {
             self.hang(a); // another page opened over the ai
@@ -481,7 +492,7 @@ impl Page for Home {
         }));
         div("mx-auto w-full max-w-3xl", [
             div("grid grid-cols-2 gap-2", [tab(false, "meet someone"), tab(true, "chat with ai")]),
-            if self.ai { self.bot(a) } else { self.lobby(a) },
+            if self.ai { self.bot(a) } else if self.shut { div("pt-6", [self.start.view::<Home>(a, "what are you into?", "drop a few words. red finds the people who’d drop the same ones.", "find me someone to talk to", None)]) } else { self.lobby(a) },
         ])
     }
 }

@@ -44,6 +44,7 @@ struct View {
 pub struct Talk {
     pub(super) room: bool,
     reply: String, // ?reply=<id>
+    say: String,   // ?say=<a first message, already written>
     pub(super) me: String,
     pub id: String, // the other person, or the room
     pub name: String,
@@ -178,7 +179,7 @@ impl Talk {
     pub fn new(path: &str) -> Talk {
         let ask = path.split_once('?').map_or("", |x| x.1);
         let tod = ask.split('&').any(|x| x == "tod" || x.starts_with("tod="));
-        let mut p = Talk { room: path.starts_with("/~"), reply: net::param(path, "reply"), ..Default::default() };
+        let mut p = Talk { room: path.starts_with("/~"), reply: net::param(path, "reply"), say: net::param(path, "say"), ..Default::default() };
         p.tod.on = tod;
         p
     }
@@ -675,6 +676,10 @@ impl Page for Talk {
         }
         if self.text.is_empty() {
             self.text = s(&d, "draft").into();
+        }
+        let say = std::mem::take(&mut self.say);
+        if self.text.is_empty() {
+            self.text = say;
         }
         self.hushed_at();
         self.games_seen(a);

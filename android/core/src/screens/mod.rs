@@ -9,10 +9,12 @@ pub mod games;
 pub mod groups;
 pub mod home;
 pub mod me;
+pub mod pair;
 pub mod parts;
 pub mod profile;
 pub mod rooms;
 pub mod services;
+pub mod start;
 pub mod talk;
 pub mod words;
 
@@ -23,10 +25,10 @@ use serde_json::{Value, json};
 
 // ---- the main screens ----
 
-/// what the find tab holds
-pub const PLACES: [(&str, &str); 4] = [("/find", "people"), ("/rooms", "rooms"), ("/board", "board"), ("/services", "services")];
+/// what the people tab holds
+pub const PLACES: [(&str, &str); 4] = [("/", "people"), ("/rooms", "rooms"), ("/board", "board"), ("/services", "services")];
 pub fn is_root(p: &str) -> bool {
-    ["/", "/chats", "/me"].contains(&p) || PLACES.iter().any(|x| x.0 == p)
+    ["/talk", "/chats", "/me"].contains(&p) || PLACES.iter().any(|x| x.0 == p)
 }
 
 // ---- which path is which screen ----
@@ -34,7 +36,7 @@ pub fn is_root(p: &str) -> bool {
 /// src/routes/+layout.server.ts: what a signed-out visitor may read
 pub fn is_open(p: &str) -> bool {
     ["/", "/board", "/login", "/lock", "/rooms", "/whatsapp", "/find", "/talk", "/offline", "/services", "/contact", "/privacy", "/google"].contains(&p)
-        || ["/p/", "/blog", "/~", "/@", "/d/", "/i/"].iter().any(|x| p.starts_with(x))
+        || ["/p/", "/blog", "/~", "/@", "/d/", "/i/", "/m/"].iter().any(|x| p.starts_with(x))
 }
 /// a conversation owns the whole screen and scrolls inside itself
 pub fn is_fit(p: &str) -> bool {
@@ -43,8 +45,9 @@ pub fn is_fit(p: &str) -> bool {
 /// the site's own signposts: /app/…, /groups/…, /rooms/…
 pub fn moved(p: &str) -> String {
     let p = match p.strip_prefix("/app") {
-        Some("" | "/") => "/find",
-        None if p == "/talk" || p.starts_with("/talk?") => "/",
+        Some("" | "/") => "/",
+        None if p == "/find" || p.starts_with("/find?") => "/",
+        None if p.starts_with("/?talk=") => "/talk?talk=1",
         Some(r) if r.starts_with('/') => r,
         _ => p,
     };
@@ -58,11 +61,9 @@ pub fn moved(p: &str) -> String {
 pub fn make(a: &mut App, path: &str) -> Option<(Box<dyn Page>, bool)> {
     let p = path.split(['?', '#']).next().unwrap();
     Some(match p {
-        "/" | "/chatbot" => (Box::new(home::Home::new(path)), true),
-        "/find" => {
-            a.after(0, |a| a.with::<find::Find>(None, |p, a| p.search(a))); // someone to look at from the start
-            (Box::new(find::Find::default()), false)
-        }
+        "/" => (Box::new(find::Find::default()), true),
+        "/talk" | "/chatbot" => (Box::new(home::Home::new(path)), true),
+        _ if p.starts_with("/m/") => (Box::new(pair::Pair::default()), true),
         "/board" => (Box::new(board::Board::default()), true),
         "/services" => (Box::new(services::Services::new(path)), true),
         "/whatsapp" => (Box::new(groups::Groups::default()), true),

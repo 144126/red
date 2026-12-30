@@ -118,6 +118,19 @@ final class Ink {
         return BitmapFactory.decodeByteArray(b, 0, b.length, o);
     }
 
+    /** the middle square of a photo, nearer the top when it is tall: src/lib/photo.ts */
+    static byte[] square(byte[] b) {
+        Bitmap m = decode(b, 1280);
+        if (m == null) return new byte[0];
+        if (Build.VERSION.SDK_INT >= 26 && m.getConfig() == Bitmap.Config.HARDWARE) m = m.copy(Bitmap.Config.ARGB_8888, false);
+        int w = m.getWidth(), h = m.getHeight(), z = Math.min(w, h), top = (int) ((h - z) * (h > w ? .3f : .5f));
+        Bitmap o = Bitmap.createBitmap(320, 320, Bitmap.Config.ARGB_8888);
+        new Canvas(o).drawBitmap(m, new Rect((w - z) / 2, top, (w + z) / 2, top + z), new Rect(0, 0, 320, 320), new Paint(Paint.FILTER_BITMAP_FLAG));
+        var out = new java.io.ByteArrayOutputStream();
+        o.compress(Bitmap.CompressFormat.JPEG, 82, out);
+        return out.toByteArray();
+    }
+
     /** the picture if it is ready; otherwise fetches it and repaints */
     private static Bitmap picture(String url, float w, float h) {
         Bitmap b = kept.get(url);
@@ -208,8 +221,10 @@ final class Ink {
                 r.set(f(o[k + 1]), f(o[k + 2]), f(o[k + 3]), f(o[k + 4]));
                 if (!near.intersects((int) r.left, (int) r.top, (int) r.right, (int) r.bottom)) { late = true; k += 7; continue; }
                 Bitmap b = picture(s[o[k]], r.width(), r.height());
+                boolean cover = (o[k + 6] & 1) == 1;
+                int grey = o[k + 6] >> 1;
                 if (b != null) {
-                    float x = r.width() / b.getWidth(), y = r.height() / b.getHeight(), z = o[k + 6] == 1 ? Math.max(x, y) : Math.min(x, y), q = f(o[k + 5]);
+                    float x = r.width() / b.getWidth(), y = r.height() / b.getHeight(), z = cover ? Math.max(x, y) : Math.min(x, y), q = f(o[k + 5]);
                     float w = b.getWidth() * z, h = b.getHeight() * z;
                     Drawable film = films.get(s[o[k]]);
                     if (film != null) {
@@ -227,8 +242,10 @@ final class Ink {
                     BitmapShader sh = new BitmapShader(b, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
                     sh.setLocalMatrix(fit);
                     pic.setShader(sh);
-                    if (o[k + 6] != 1) r.inset(Math.max(0, (r.width() - w) / 2), Math.max(0, (r.height() - h) / 2));
+                    if (!cover) r.inset(Math.max(0, (r.width() - w) / 2), Math.max(0, (r.height() - h) / 2));
+                    if (grey > 0) { ColorMatrix m = new ColorMatrix(); m.setSaturation(1 - grey / 100f); pic.setColorFilter(new ColorMatrixColorFilter(m)); }
                     c.drawRoundRect(r, q, q, pic);
+                    pic.setColorFilter(null);
                 }
                 k += 7;
             }

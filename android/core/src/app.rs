@@ -46,6 +46,10 @@ pub trait Page: Any {
     /// a picked photo or file: name, type, bytes
     fn picked(&mut self, a: &mut App, what: &str, name: String, kind: String, bytes: Vec<u8>) {}
     fn scrolled(&mut self, a: &mut App, y: i32, max: i32) {}
+    /// nothing around it but the tabs: the front door
+    fn bare(&self) -> bool {
+        false
+    }
     /// a dot on this page's tab
     fn news(&self) -> bool {
         false
@@ -576,7 +580,9 @@ impl App {
         let bar = root && !typing;
 
         let mut col = vec![];
-        if place {
+        let bare = self.stack.last().and_then(|o| o.page.as_ref()).is_some_and(|p| p.bare());
+        if place && bare {
+        } else if place {
             col.push(div("wrap flex shrink-0 gap-5 pt-2", screens::PLACES.map(|(href, name)| {
                 let on = here == href;
                 div("relative flex min-h-11 items-center", [
@@ -605,12 +611,12 @@ impl App {
         col.push(if fit {
             div(format!("min-h-0 flex-1 overflow-hidden {foot}"), [div("wrap h-full", [body])])
         } else {
-            let list = div("min-h-0 flex-1 overflow-y-auto", [div(format!("wrap pb-6 {}", if root && !place { "pt-6" } else { "pt-3" }), [body]), div(foot, [])]).key(uid);
+            let list = div("min-h-0 flex-1 overflow-y-auto", [div(format!("wrap pb-6 {}", if root && (!place || bare) { "pt-6" } else { "pt-3" }), [body]), div(foot, [])]).key(uid);
             // the one anchor the site links to sits at the foot of its page
             if self.path().ends_with("#link-account") { list.at_end() } else { list }
         });
         if bar {
-            let find = Some(self.get("~find")).filter(|x| !x.is_empty()).unwrap_or("/find").to_string();
+            let find = Some(self.get("~find")).filter(|x| !x.is_empty()).unwrap_or("/").to_string();
             let news = self.stack.iter().any(|o| o.page.as_ref().is_some_and(|p| p.news()));
             let tab = |name: &'static str, pic: &'static str, to: String, on: bool, dot: bool| div("flex min-h-[54px] flex-1 flex-col items-center justify-center gap-1", [
                 div("relative", [
@@ -623,8 +629,8 @@ impl App {
                 a.go(&to);
             });
             col.push(div("flex shrink-0 border-t border-line pb-[env(safe-area-inset-bottom)]", [
-                tab("talk", "red", "/".into(), here == "/", false),
-                tab("find", "search", find, place, false),
+                tab("people", "users-round", find, place, false),
+                tab("talk", "red", "/talk".into(), here == "/talk", false),
                 tab("chats", "message-circle", "/chats".into(), here == "/chats", news && here != "/chats"),
                 tab("me", "user-round", "/me".into(), here == "/me", false),
             ]));

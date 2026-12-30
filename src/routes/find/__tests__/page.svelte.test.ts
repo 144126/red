@@ -45,7 +45,7 @@ describe('the front door', () => {
 	});
 
 	it('turns away someone under 18', async () => {
-		globalThis.fetch = vi.fn().mockResolvedValue(new Response('', { status: 403 }));
+		globalThis.fetch = vi.fn().mockResolvedValue(Response.json({ message: 'minor' }, { status: 403 }));
 		render(Page, {
 			props: { data: { ...visitor, interests: ['anime', 'jazz', 'chess'] } }
 		} as never);

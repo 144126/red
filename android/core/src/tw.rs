@@ -47,6 +47,7 @@ pub struct Sty {
     pub sw: f32, // how thick an icon's lines are, on its 24 grid
     pub spin: bool,
     pub cover: bool,
+    pub grey: i32, // how much of a picture's colour is gone, in hundredths
     pub inline: bool,
     pub space: f32,
     pub layer: bool,
@@ -202,7 +203,7 @@ impl Sty {
             t: taffy::Style { display: Display::Block, ..Default::default() },
             bg: 0, bc: 0, bl: None, bw: [0.0; 4], dashed: false, r: 0.0, rr: None, disc: false, sq: 0, it: None, fg: None, fs: None, fw: None, ls: None,
             lh: None, al: None, ws: None, ul: None, ul_off: None, ul_c: None, mono: None, tnum: None,
-            words: None, up: None, clamp: 0, op: 1.0, shadow: 0, rot: 0.0, sw: 2.0, spin: false, cover: false,
+            words: None, up: None, clamp: 0, op: 1.0, shadow: 0, rot: 0.0, sw: 2.0, spin: false, cover: false, grey: 0,
             inline: false, space: 0.0, fog: false, blur: false,
             layer: false, anim: 0, ring: None, shift: (0.0, 0.0),
         }
@@ -265,6 +266,7 @@ impl Sty {
             "shrink-0" => t.flex_shrink = 0.0,
             "shrink" => t.flex_shrink = 1.0,
             "items-center" => t.align_items = AlignItems::CENTER,
+            "content-center" => t.align_content = AlignContent::CENTER,
             "items-start" => t.align_items = AlignItems::START,
             "items-end" => t.align_items = AlignItems::END,
             "items-baseline" => t.align_items = AlignItems::BASELINE,
@@ -289,6 +291,7 @@ impl Sty {
             "border-r" => self.edge(d, 2, 1.0),
             "border-b" => self.edge(d, 4, 1.0),
             "border-l" => self.edge(d, 8, 1.0),
+            "border-2" => self.edge(d, 0b1111, 2.0),
             "border-l-2" => self.edge(d, 8, 2.0),
             "border-dashed" => self.dashed = true,
             "rounded-full" => self.r = 9999.0 * d,
@@ -405,6 +408,7 @@ impl Sty {
             "aspect" => self.t.aspect_ratio = Some(v.trim_matches(['[', ']']).parse().ok()?),
             "leading" => self.lh = Some(v.trim_matches(['[', ']']).parse().ok()?),
             "tracking" => self.ls = Some(v.trim_matches(['[', ']']).trim_end_matches("em").parse().ok()?),
+            "grey" => self.grey = v.parse().ok()?,
             "stroke" => self.sw = v.trim_matches(['[', ']']).parse().ok()?,
             "opacity" => self.op = v.parse::<f32>().ok()? / 100.0,
             "line-clamp" => self.clamp = v.parse().ok()?,

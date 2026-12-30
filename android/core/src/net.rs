@@ -102,6 +102,8 @@ pub enum Body {
     None,
     Json(Value),
     Form(Vec<(&'static str, String)>),
+    /// type, bytes
+    Raw(String, Vec<u8>),
     /// name, file name, type, bytes
     Files(Vec<(&'static str, String, String, Vec<u8>)>),
 }
@@ -144,6 +146,7 @@ fn ask(method: &str, url: &str, body: Body, step: Option<&dyn Fn(u8)>) -> Option
         Body::Form(f) => {
             ("application/x-www-form-urlencoded".into(), f.iter().map(|(k, v)| format!("{k}={}", enc(v))).collect::<Vec<_>>().join("&").into_bytes())
         }
+        Body::Raw(kind, b) => (kind, b),
         Body::Files(f) => {
             let b = "x2x2x2x2apexlinks";
             let mut o = vec![];
@@ -159,7 +162,7 @@ fn ask(method: &str, url: &str, body: Body, step: Option<&dyn Fn(u8)>) -> Option
     };
     let mut r = ureq::http::Request::builder().method(method).uri(&full).header("accept", "application/json, */*;q=0.5");
     if ours {
-        r = r.header("cookie", cookies()).header("origin", ORIGIN).header("x-sveltekit-action", "true");
+        r = r.header("cookie", cookies()).header("origin", BASE).header("x-sveltekit-action", "true");
     }
     if !kind.is_empty() {
         r = r.header("content-type", kind);
@@ -323,7 +326,7 @@ fn read(code: u16, body: &[u8], to: &str) -> Data {
     let Some(v) = lines.next() else { return Data::Err(code, "something went wrong".into()) };
     let late: Vec<Value> = lines.collect();
     match v["type"].as_str() {
-        Some("redirect") => Data::Go(v["location"].as_str().unwrap_or("/").into()),
+        Some("redirect") => Data::Go(v["location"].as_str().unwrap_or("/").trim_start_matches(BASE).into()),
         Some("data") => {
             let mut d = Value::Null;
             let mut top = Value::Null;

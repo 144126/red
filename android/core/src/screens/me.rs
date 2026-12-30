@@ -405,6 +405,13 @@ impl Page for Me {
             div("card mt-4", [
                 t("eyebrow mb-3", "notifications"),
                 muted,
+                match d["hidden"].as_i64() {
+                    Some(n) if n > 0 => div("mt-4 flex items-center justify-between", [
+                        t("text-[13px] text-ink", format!("{n} hidden")),
+                        t("btn", "show them again").tap(on(|_: &mut Me, a| a.api::<Me>("POST", "/api/hide", json!({ "clear": true }), |p, _, r| if r.ok() { p.d["hidden"] = 0.into() }))),
+                    ]),
+                    _ => none(),
+                },
                 div("mt-4 flex items-center justify-between", [t("text-[13px] text-ink", "push notifications"), alert]),
             ]),
             self.pin_card(),

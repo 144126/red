@@ -235,7 +235,8 @@ public final class Main extends Activity {
             byte[] b = new byte[65536];
             for (int n; (n = in.read(b)) > 0; ) o.write(b, 0, n);
             String t = getContentResolver().getType(u);
-            Core.picked(what, name, t == null ? "application/octet-stream" : t, o.toByteArray());
+            if (what.equals("face")) Core.picked(what, "face.jpg", "image/jpeg", Ink.square(o.toByteArray()));
+            else Core.picked(what, name, t == null ? "application/octet-stream" : t, o.toByteArray());
         } catch (Exception e) { toast("could not read that file."); }
     }
 

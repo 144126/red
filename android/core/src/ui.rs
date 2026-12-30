@@ -494,7 +494,7 @@ impl<'a> Ui<'a> {
             }
             Kind::Img(u) => {
                 out.strs.push(u.clone());
-                out.ops.extend([4, out.strs.len() as i32 - 1, bits(b[0]), bits(b[1]), bits(b[2]), bits(b[3]), bits(r), s.cover as i32]);
+                out.ops.extend([4, out.strs.len() as i32 - 1, bits(b[0]), bits(b[1]), bits(b[2]), bits(b[3]), bits(r), s.cover as i32 + s.grey * 2]);
             }
             Kind::Video(u) => out.videos.push((u.clone(), b.map(|v| v as i32), if s.blur { -1.0 - r } else { r })),
             Kind::Field(f) => {
