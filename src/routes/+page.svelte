@@ -1,48 +1,54 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-	import { invalidateAll } from '$app/navigation';
-	import Chatbot from '$lib/components/Chatbot.svelte';
-	import Talk from '$lib/components/Talk.svelte';
+	import Front from '$lib/components/Front.svelte';
 	let { data } = $props();
-	let choice = $state<'ai' | 'people'>('people');
-
-	onMount(async () => {
-		if (data.user || data.talk) return;
-		const r = await fetch('/api/auth/device', { method: 'POST' }).catch(() => null);
-		if (r?.ok) await invalidateAll();
-	});
 </script>
 
 <svelte:head>
-	<title>red — talk to someone</title>
-	<meta name="description" content="talk to a friendly ai or meet someone new on red." />
+	<title>red — find people like you</title>
+	<meta
+		name="description"
+		content="add a few words about yourself and see who is most like you. chat, voice and video, free. 18 and over."
+	/>
 	<link rel="canonical" href="{data.o}/" />
 	<meta property="og:type" content="website" />
 	<meta property="og:site_name" content="red" />
-	<meta name="twitter:card" content="summary" />
-	<meta property="og:title" content="red — talk to someone" />
-	<meta property="og:description" content="talk to a friendly ai or meet someone new on red." />
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta property="og:title" content="red — find people like you" />
+	<meta
+		property="og:description"
+		content="add a few words about yourself and see who is most like you. chat, voice and video, free. 18 and over."
+	/>
 	<meta property="og:url" content="{data.o}/" />
-	<meta property="og:image" content="{data.o}/icons/icon-512-maskable.png" />
-	{@html `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebApplication', provider: { '@type': 'Organization', name: 'red', url: 'https://red9.me/' }, name: 'red', url: 'https://red9.me/', description: 'meet people through voice or video and chat with a friendly ai.', applicationCategory: 'SocialNetworkingApplication', operatingSystem: 'Any' }).replace(/</g, '\u003c')}</script>`}
+	<meta property="og:image" content="{data.o}/alike.png" />
+	{@html `<script type="application/ld+json">${JSON.stringify({
+		'@context': 'https://schema.org',
+		'@graph': [
+			{
+				'@type': 'WebApplication',
+				'@id': 'https://red9.me/#app',
+				url: 'https://red9.me/',
+				name: 'red',
+				description:
+					'find people like you from a few words about yourself, then chat, call or play.',
+				applicationCategory: 'SocialNetworkingApplication',
+				operatingSystem: 'Any'
+			},
+			{
+				'@type': 'Organization',
+				'@id': 'https://red9.me/#org',
+				name: 'red',
+				url: 'https://red9.me/',
+				contactPoint: [
+					{
+						'@type': 'ContactPoint',
+						contactType: 'customer support',
+						url: 'https://red9.me/contact'
+					}
+				],
+				address: { '@type': 'PostalAddress', addressCountry: 'NG' }
+			}
+		]
+	}).replace(/</g, '\u003c')}</script>`}
 </svelte:head>
 
-<div class="mx-auto w-full max-w-3xl">
-	<div class="grid grid-cols-2 gap-2" role="group" aria-label="choose who to talk to">
-		<button
-			class="btn min-h-11 {choice === 'people' ? 'btn-amber' : ''}"
-			aria-pressed={choice === 'people'}
-			onclick={() => (choice = 'people')}>meet someone</button
-		>
-		<button
-			class="btn min-h-11 {choice === 'ai' ? 'btn-amber' : ''}"
-			aria-pressed={choice === 'ai'}
-			onclick={() => (choice = 'ai')}>chat with ai</button
-		>
-	</div>
-	{#if choice === 'ai'}
-		<Chatbot data={{ about: data.about }} signed_in={!!data.user} />
-	{:else}
-		<Talk {data} />
-	{/if}
-</div>
+<Front {data} />

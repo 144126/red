@@ -126,7 +126,7 @@
 	{:else}
 		<div class="flex justify-end px-4"><Feedback /></div>
 	{/if}
-	{#if data.user?.is_device}
+	{#if data.user?.is_device && /^\/(chats|~|board|me)/.test(here)}
 		<div
 			class="wrap flex shrink-0 flex-wrap items-center gap-2 border-b border-line bg-accent-soft py-1.5 text-[11.5px] text-ink-soft"
 		>

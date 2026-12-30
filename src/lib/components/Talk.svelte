@@ -331,7 +331,7 @@
 	onMount(() => {
 		// arriving from the "someone wants to talk" notification: start searching straight
 		// away. Landing on a button would waste the one moment they came back for.
-		if (new URLSearchParams(location.search).get('talk')) start();
+		if (new URLSearchParams(location.search).has('talk')) start();
 	});
 
 	onDestroy(() => {

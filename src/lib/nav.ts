@@ -6,8 +6,8 @@ import {
 	MessagesSquare,
 	Newspaper,
 	Radio,
-	Search,
-	UserRound
+	UserRound,
+	UsersRound
 } from '@lucide/svelte';
 import type { Component } from 'svelte';
 
@@ -35,13 +35,22 @@ export type NavItem = {
 
 export const NAV: NavItem[] = [
 	{
-		href: '/',
-		label: 'red',
+		href: '/find',
+		label: 'people',
+		icon: UsersRound,
+		line: 'say what you are into and see who is most like you.',
+		group: 'talk',
+		exact: true,
+		keys: ['find', 'search', 'discover', 'interests', 'match', 'friends', 'home']
+	},
+	{
+		href: '/chatbot',
+		label: 'ai',
 		icon: Bot,
 		line: 'talk to red. it gets to know you and writes who you are, so it can find your people.',
 		group: 'talk',
 		exact: true,
-		keys: ['ai', 'voice', 'companion', 'gemini', 'grok', 'chatbot', 'home']
+		keys: ['voice', 'companion', 'gemini', 'grok', 'chatbot', 'red']
 	},
 	{
 		href: '/talk',
@@ -50,7 +59,7 @@ export const NAV: NavItem[] = [
 		line: 'one tap, voice or video — paired with whoever is waiting and closest to how you see things.',
 		group: 'talk',
 		exact: true,
-		keys: ['voice', 'video', 'call', 'random', 'match', 'stranger', 'home']
+		keys: ['voice', 'video', 'call', 'random', 'stranger']
 	},
 	{
 		href: '/rooms',
@@ -59,15 +68,6 @@ export const NAV: NavItem[] = [
 		line: 'conversations built around one thing. read any of them without an account.',
 		group: 'talk',
 		keys: ['group', 'topic', 'community']
-	},
-	{
-		href: '/find',
-		label: 'find',
-		icon: Search,
-		line: 'search people by what they are into — interests, age, place.',
-		group: 'talk',
-		keys: ['people', 'search', 'discover', 'interests'],
-		exact: true
 	},
 	{
 		href: '/board',
@@ -116,7 +116,7 @@ export const NAV: NavItem[] = [
 
 // the handful that fit across the top on desktop and along the bottom on a phone; everything
 // else lives one tap away in the sidebar
-export const BAR = ['/', '/services', '/talk', '/rooms', '/chats', '/find', '/me'];
+export const BAR = ['/find', '/talk', '/rooms', '/chats', '/me'];
 
 export const bar_items = (): NavItem[] =>
 	BAR.map((h) => NAV.find((i) => i.href === h)).filter((i): i is NavItem => !!i);

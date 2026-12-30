@@ -91,7 +91,7 @@ export async function add_wa(
 
 export async function search_wa(env: QEnv, q: string, limit = 20): Promise<WaView[]> {
 	await ensure(env);
-	const vec = q ? await embed(env, q, 'q') : ZV;
+	const vec = q ? await embed(env, q) : ZV;
 	if (vec === ZV)
 		return (await scroll(env, W, limit, undefined, { key: 'd', direction: 'desc' })).map((p) =>
 			view(p.payload as unknown as WaLink)

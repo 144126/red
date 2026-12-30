@@ -35,6 +35,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		p: p ? safe(p) : ({ s: 'u', g: '', d: 0, u: locals.user.username, ac } satisfies User),
 		partner_code: ac,
 		mutes,
+		hidden: p?.nx?.length ?? 0,
 		geo: locals.geo,
 		pin: {
 			on: !!p?.pn,

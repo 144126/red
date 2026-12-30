@@ -100,7 +100,9 @@ describe('ensure', () => {
 				rc: {},
 				g: {},
 				an: {},
-				es: {}
+				es: {},
+				jn: {},
+				dp: {}
 			}
 		});
 

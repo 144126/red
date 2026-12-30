@@ -1,18 +1,10 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { env } from '$env/dynamic/private';
-import {
-	ensure,
-	search,
-	scroll,
-	f,
-	eq,
-	range,
-	get_secret,
-	ZV,
-	type Cond
-} from '$lib/server/qdrant';
+import { ensure, search, scroll, f, eq, range, ZV, type Cond } from '$lib/server/qdrant';
 import { embed } from '$lib/server/or';
+import { presence } from '$lib/server/people';
+import { ADULT } from '$lib/alike';
 import { guard } from '$lib/server/rl';
 import { is_device_only } from '$lib/server/user';
 import type { User } from '$lib/types';
@@ -20,26 +12,6 @@ import type { User } from '$lib/types';
 const WANT = 20;
 const PAGE = 100;
 const MAX_PAGES = 3;
-
-async function presence(
-	x2_ws: RequestHandler['locals']['x2_ws'],
-	ids: string[]
-): Promise<Set<string> | null> {
-	if (!ids.length) return new Set();
-	try {
-		const secret = await get_secret(env.SECRET);
-		const res = await x2_ws.fetch('https://x2-ws/online', {
-			method: 'POST',
-			headers: { 'content-type': 'application/json', authorization: `Bearer ${secret}` },
-			body: JSON.stringify({ uids: ids })
-		});
-		if (!res.ok) return null;
-		const data = (await res.json()) as { online?: unknown };
-		return Array.isArray(data?.online) ? new Set(data.online as string[]) : null;
-	} catch {
-		return null;
-	}
-}
 
 export const GET: RequestHandler = async ({ url, locals, platform }) => {
 	await guard(platform, 'RL_SEARCH', locals.user?.id ?? locals.device_id ?? 'anon');
@@ -58,7 +30,7 @@ export const GET: RequestHandler = async ({ url, locals, platform }) => {
 	const only_online = url.searchParams.get('online') === '1';
 
 	const has_query = !!q;
-	const vec = has_query ? await embed(env, q, 'q') : ZV;
+	const vec = has_query ? await embed(env, q) : ZV;
 	const has_real_vec = has_query && vec.some((v) => v !== 0);
 
 	const fetch_page = (limit: number, offset: number) =>
@@ -103,11 +75,13 @@ export const GET: RequestHandler = async ({ url, locals, platform }) => {
 			.filter(
 				(h) =>
 					String(h.id) !== locals.user?.id &&
+					!(Number(h.payload?.ag) < ADULT) &&
 					!is_device_only(h.payload as unknown as Pick<User, 'h' | 'o'>)
 			)
 			.map(to_row);
 		if (only_online) {
 			const live = await presence(
+				env,
 				locals.x2_ws,
 				rows.map((x) => x.id)
 			);

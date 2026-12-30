@@ -254,7 +254,7 @@ export async function search_groups(
 			.map((p) => view(p.payload as unknown as Group))
 			.sort((a, b) => b.created - a.created);
 	}
-	const vec = await embed(env, q, 'q');
+	const vec = await embed(env, q);
 	if (vec === ZV) {
 		const pts = await scroll(env, filter, limit);
 		return pts

@@ -1,8 +1,5 @@
 import { env } from '$env/dynamic/private';
-import { get_user } from '$lib/server/user';
+import { front } from '$lib/server/front';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ locals }) => {
-	const user = locals.user ? await get_user(env, locals.user.id) : null;
-	return { about: user?.a ?? '', interests: user?.i ?? [], gender: user?.r ?? '' };
-};
+export const load: PageServerLoad = ({ locals }) => front(env, locals.user?.id);

@@ -53,7 +53,5 @@ interface Env {
 	RL_SEARCH?: RateLimit;
 	RL_AI?: RateLimit;
 	RL_AUTH?: RateLimit;
-	RL_OR_P?: RateLimit;
-	RL_OR_Q?: RateLimit;
 	RL_OR_QUICK?: RateLimit;
 }

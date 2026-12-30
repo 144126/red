@@ -12,20 +12,12 @@ import { embed_many, type AiEnv } from './or';
 import { EM } from './model';
 
 // Every vector in the collection is made here, from the point's own text. Writers never embed:
-// they stamp `es` with stale() and the sweeper embeds a batch a minute. The model's free tier
-// allows 20 requests a minute for the whole app, so an inline embed per keystroke-debounced
-// profile save would starve every search.
+// they stamp `es` with stale() and the sweeper embeds a batch a minute, so a profile save per
+// pause in typing costs one embedding, not ten.
 
-export const user_text = (a?: string, i?: string[]): string => {
-	const about = (a ?? '').trim();
-	const tags = (i ?? []).filter((x) => x.trim());
-	return [
-		about ? `about_user: ${about}` : '',
-		tags.length ? `user_interests: ${tags.join(', ')}` : ''
-	]
-		.filter(Boolean)
-		.join(' | ');
-};
+// no labels in front: the same label on every profile makes strangers look alike
+export const user_text = (a?: string, i?: string[]): string =>
+	[(i ?? []).filter((x) => x.trim()).join(', '), (a ?? '').trim()].filter(Boolean).join('. ');
 
 export const group_text = (name: string, description: string, tags?: string[]): string =>
 	`group_name: ${name}${description.trim() ? ` | group_about: ${description}` : ''}${
@@ -69,11 +61,11 @@ const STALE = {
 };
 
 /** embeds up to k stale points in one request; returns how many got a vector */
-export async function sweep(env: AiEnv, k = 8): Promise<number> {
+export async function sweep(env: AiEnv, k = 32): Promise<number> {
 	const pts = await scroll(env, STALE as unknown as Filter, k);
 	if (!pts.length) return 0;
 	const texts = pts.map((p) => doc_text(p.payload ?? {}));
-	const vecs = await embed_many(env, texts, 'p');
+	const vecs = await embed_many(env, texts);
 	let done = 0;
 	for (let n = 0; n < pts.length; n++) {
 		const id = String(pts[n].id);
@@ -104,7 +96,7 @@ export async function fresh_vector(env: AiEnv, id: string): Promise<number[] | n
 	if (!es && p.payload?.em === EM) return have;
 	const text = doc_text(p.payload ?? {});
 	if (!text) return null;
-	const [v] = await embed_many(env, [text], 'p');
+	const [v] = await embed_many(env, [text]);
 	if (!v.some((x) => x !== 0)) return have;
 	await update_vectors(env, id, v);
 	await settle(env, id, es);

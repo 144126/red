@@ -44,7 +44,7 @@ describe('GET /api/posts/search', () => {
 	it('finds posts by meaning and never reveals an anonymous author', async () => {
 		const res = await GET(event('q=lonely'));
 		const { posts } = await res.json();
-		expect(embedMock).toHaveBeenCalledWith(expect.anything(), 'lonely', 'q');
+		expect(embedMock).toHaveBeenCalledWith(expect.anything(), 'lonely');
 		expect(posts[0]).toMatchObject({ id: 'p1', an: 1 });
 		expect(JSON.stringify(posts)).not.toContain('secret-uid');
 	});

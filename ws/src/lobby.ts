@@ -11,6 +11,7 @@ import {
 	type SecretVal
 } from '../../src/lib/server/qdrant';
 import { conv_id, get_user_name } from '../../src/lib/server/chat';
+import { ADULT } from '../../src/lib/alike';
 
 interface Env extends QEnv {
 	SECRET: SecretVal;
@@ -136,6 +137,7 @@ export class MatchLobby implements DurableObject {
 
 		const w = (['a', 'f', 'm'] as const).find((x) => x === url.searchParams.get('w')) ?? 'a';
 		const profile = (await retrieve_one(this.env, uid).catch(() => null))?.payload;
+		if (!(Number(profile?.ag) >= ADULT)) return new Response('adults only', { status: 403 });
 		const r = String(profile?.r ?? '');
 		const co = String(profile?.co ?? '');
 		const st = String(profile?.st ?? '');
@@ -325,7 +327,7 @@ export class MatchLobby implements DurableObject {
 						title: 'red',
 						body,
 						// deep-links straight into the search, so the moment is not spent on a button
-						url: '/?talk=1'
+						url: '/talk?talk=1'
 					})
 				})
 			);

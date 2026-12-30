@@ -10,7 +10,15 @@ vi.mock('../../../src/lib/server/qdrant', async () => {
 	const actual = await vi.importActual<typeof import('../../../src/lib/server/qdrant')>(
 		'../../../src/lib/server/qdrant'
 	);
-	return { ...actual, search: searchMock, retrieve_one: retrieveOneMock };
+	return {
+		...actual,
+		search: searchMock,
+		// everyone here is an adult unless a test says otherwise: the lobby turns minors away
+		retrieve_one: async (...a: unknown[]) => {
+			const p = await retrieveOneMock(...a);
+			return { ...p, payload: { ag: 20, ...p?.payload } };
+		}
+	};
 });
 vi.mock('../../../src/lib/server/chat', async () => {
 	const actual = await vi.importActual<typeof import('../../../src/lib/server/chat')>(
@@ -347,7 +355,7 @@ describe('MatchLobby — parking and waking', () => {
 		await lobby.alarm();
 
 		expect(hub.pushed.map((p) => p.uid).sort()).toEqual(['alice', 'bob']);
-		expect(hub.pushed[0].body).toMatchObject({ url: '/?talk=1' });
+		expect(hub.pushed[0].body).toMatchObject({ url: '/talk?talk=1' });
 	});
 
 	it('wakes nobody when only one person is parked and nobody is searching', async () => {

@@ -4,6 +4,8 @@
 	"compatibility_date": "2026-07-18",
 	"compatibility_flags": ["nodejs_compat_v2"],
 	"main": ".svelte-kit/cloudflare/_worker.js",
+	// makes the vectors people are matched by (src/lib/server/or.ts)
+	"ai": { "binding": "AI" },
 	"assets": {
 		"binding": "ASSETS",
 		"directory": ".svelte-kit/cloudflare"
@@ -137,18 +139,17 @@
 		{ "name": "RL_UPLOAD", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } },
 		{ "name": "RL_SEARCH", "namespace_id": "1003", "simple": { "limit": 10, "period": 60 } },
 		{ "name": "RL_AI", "namespace_id": "1004", "simple": { "limit": 5, "period": 60 } },
-		{ "name": "RL_DEVICE_CREATE", "namespace_id": "1005", "simple": { "limit": 5, "period": 60 } },
+		// keyed by ip, and a whole phone network can sit behind one: a link dropped in a big group
+		// chat brings many new people from the same address in a minute
+		{ "name": "RL_DEVICE_CREATE", "namespace_id": "1005", "simple": { "limit": 30, "period": 60 } },
 		// pin unlock and pin reset. The escalating lockout on the user record is the real
 		// defence — this only caps the burst before it gets there.
 		{ "name": "RL_PIN", "namespace_id": "1006", "simple": { "limit": 10, "period": 60 } },
 		// anonymous board posts and whatsapp group adds — open writes, so they get their own cap
 		{ "name": "RL_POST", "namespace_id": "1007", "simple": { "limit": 10, "period": 60 } },
 		{ "name": "RL_AUTH", "namespace_id": "1008", "simple": { "limit": 10, "period": 60 } },
-		// OpenRouter's 20 free requests a minute, split by use (or.ts). Shared with apexlinks.org
-		// via the same namespace ids: documents (the sweeper's one batch a minute plus on-demand
-		// profiles), what people search, and the small model's one-liners.
-		{ "name": "RL_OR_P", "namespace_id": "1009", "simple": { "limit": 4, "period": 60 } },
-		{ "name": "RL_OR_Q", "namespace_id": "1010", "simple": { "limit": 12, "period": 60 } },
+		// OpenRouter's free requests for the small model's one-liners, shared with apexlinks.org
+		// via the same namespace id
 		{ "name": "RL_OR_QUICK", "namespace_id": "1011", "simple": { "limit": 4, "period": 60 } }
 	],
 	// chat image uploads; create once with: wrangler r2 bucket create x2-media

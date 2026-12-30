@@ -104,3 +104,16 @@ export async function sync_subscription(vapid_public_key: string): Promise<void>
 	void vapid_public_key;
 	await register_with_server(sub);
 }
+
+/** enable_push for a page that may be the visitor's first: registers the worker, fetches the key */
+export async function push_on(): Promise<Available | Unavailable> {
+	const avail = push_available();
+	if (!avail.ok) return avail;
+	// serviceWorker.ready never resolves without a registration
+	if (!(await navigator.serviceWorker.getRegistration()))
+		await navigator.serviceWorker.register('/service-worker.js', {
+			type: import.meta.env.DEV ? 'module' : 'classic'
+		});
+	const { key } = (await (await fetch('/api/push')).json()) as { key: string };
+	return enable_push(key);
+}

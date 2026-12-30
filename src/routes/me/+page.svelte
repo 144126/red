@@ -13,6 +13,8 @@
 	import { detect_location } from '$lib/geo-client';
 	import Interests from '$lib/components/Interests.svelte';
 	let { data } = $props();
+	// svelte-ignore state_referenced_locally
+	let hidden = $state(data.hidden);
 	let p = $state(data.p as User);
 
 	let previews = $state(p.mp === 1);
@@ -301,6 +303,23 @@
 			</div>
 		{:else}
 			<p class="text-[13px] text-mute">nothing muted.</p>
+		{/if}
+
+		{#if hidden}
+			<div class="flex items-center justify-between mt-4">
+				<span class="text-[13px] text-ink">{hidden} hidden</span>
+				<button
+					class="btn"
+					onclick={async () => {
+						const r = await fetch('/api/hide', {
+							method: 'POST',
+							headers: { 'content-type': 'application/json' },
+							body: JSON.stringify({ clear: true })
+						}).catch(() => null);
+						if (r?.ok) hidden = 0;
+					}}>show them again</button
+				>
+			</div>
 		{/if}
 
 		<div class="flex items-center justify-between mt-4">

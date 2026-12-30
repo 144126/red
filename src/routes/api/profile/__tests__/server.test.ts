@@ -10,6 +10,7 @@ vi.mock('$lib/server/profile', () => ({ save_profile: saveProfileMock }));
 vi.mock('$lib/server/device', () => ({ ensure_device_session: ensureDeviceSessionMock }));
 vi.mock('$lib/server/user', () => ({ get_user: vi.fn(), patch_user: vi.fn() }));
 vi.mock('$lib/server/qdrant', () => ({ ensure: vi.fn() }));
+vi.mock('$lib/server/vectors', () => ({ fresh_vector: vi.fn().mockResolvedValue(null) }));
 
 import { POST } from '../+server';
 
@@ -20,7 +21,7 @@ const event = (body: unknown, user: { id: string; username: string } | null) =>
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify(body)
 		}),
-		locals: { user },
+		locals: { user, bg: () => {} },
 		platform: undefined,
 		cookies: {},
 		getClientAddress: () => '1.2.3.4'

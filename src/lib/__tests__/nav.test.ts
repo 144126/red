@@ -14,7 +14,7 @@ describe('nav registry', () => {
 
 describe('is_active', () => {
 	const chats = NAV.find((i) => i.href === '/chats')!;
-	const home = NAV.find((i) => i.href === '/')!;
+	const people = NAV.find((i) => i.href === '/find')!;
 
 	it('matches a section by prefix so a child page keeps the parent lit', () => {
 		expect(is_active(chats, '/chats')).toBe(true);
@@ -22,9 +22,9 @@ describe('is_active', () => {
 		expect(is_active(chats, '/board')).toBe(false);
 	});
 
-	it('matches an exact item only on itself, or home would light up everywhere', () => {
-		expect(is_active(home, '/')).toBe(true);
-		expect(is_active(home, '/board')).toBe(false);
+	it('matches an exact item only on itself', () => {
+		expect(is_active(people, '/find')).toBe(true);
+		expect(is_active(people, '/find/x')).toBe(false);
 	});
 });
 
@@ -40,7 +40,7 @@ describe('search', () => {
 
 	it('finds a page by what it does, not only by its name', () => {
 		expect(search('stickers').map((i) => i.href)).toContain('/chats');
-		expect(search('gemini').map((i) => i.href)).toContain('/');
+		expect(search('gemini').map((i) => i.href)).toContain('/chatbot');
 		expect(search('profile').map((i) => i.href)).toContain('/me');
 	});
 

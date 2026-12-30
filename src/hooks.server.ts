@@ -48,7 +48,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const { url, request } = event;
 	const markdown = request.headers.get('accept')?.includes('text/markdown');
 	if (request.method === 'GET' && markdown && url.pathname === '/') {
-		return new Response('# red\n\nmeet someone new through random voice or video chat, or talk to a friendly ai. choose interests and a location to help find people.\n\nexplore [rooms](/rooms), [people](/find), and [the board](/board).\n', {
+		return new Response('# red\n\nfind people like you. add a few words about yourself and see who is most like you, then chat, call or play. adults only.\n\nexplore [people](/find), [rooms](/rooms), and [the board](/board).\n', {
 			headers: { 'content-type': 'text/markdown; charset=utf-8', vary: 'Accept' }
 		});
 	}

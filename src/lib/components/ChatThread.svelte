@@ -201,7 +201,10 @@
 	const uploads = new Map<string, () => void>();
 	let busy = $state(false);
 	// a dm opened from a post starts with that post quoted, once, never over typed text
-	let text = $state(untrack(() => (data.draft as string | undefined) ?? ''));
+	// `?say=` is a first message already written, from the people grid
+	let text = $state(
+		untrack(() => (data.draft as string | undefined) || ($page.url.searchParams.get('say') ?? ''))
+	);
 	let scheduleAt = $state('');
 	let showSchedule = $state(false);
 	let online = $state(false);
@@ -660,8 +663,8 @@
 
 	// the box only ever scrolls once it has stopped growing. Without this a phone scrolls the
 	// first line out of sight for the moment between the keystroke and the resize.
-	function grow(e: Event) {
-		const t = e.currentTarget as HTMLTextAreaElement;
+	const grow = (e: Event) => fit(e.currentTarget as HTMLTextAreaElement);
+	function fit(t: HTMLTextAreaElement) {
 		t.style.height = 'auto';
 		const h = Math.min(t.scrollHeight, 132);
 		t.style.height = h + 'px';
@@ -679,6 +682,7 @@
 	});
 
 	onMount(async () => {
+		if (composerInput && text) fit(composerInput);
 		tod.start();
 		const replyId = $page.url.searchParams.get('reply');
 		if (replyId) {

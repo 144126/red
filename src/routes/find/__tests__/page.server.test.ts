@@ -24,7 +24,7 @@ function event(uid: string | null = 'me') {
 
 describe('GET /find — people search page', () => {
 	it('renders signed out', async () => {
-		expect(await load(event(null))).toEqual({});
+		expect(await load(event(null))).toMatchObject({ ready: false, me: null });
 	});
 
 	it('does not call list_conversations', async () => {

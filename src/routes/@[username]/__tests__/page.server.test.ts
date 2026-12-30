@@ -14,6 +14,8 @@ vi.mock('$lib/server/qdrant', async () => {
 vi.mock('$lib/server/group', () => ({ shared_groups: sharedGroupsMock }));
 vi.mock('$lib/server/username', () => ({ uid_by_username: uidByUsernameMock }));
 
+import { percent } from '$lib/alike';
+import { EM } from '$lib/server/model';
 import { load } from '../+page.server';
 
 const user = (o: Record<string, unknown> = {}) => ({
@@ -79,14 +81,14 @@ describe('GET /@[username] — resolving the handle', () => {
 });
 
 describe('GET /@[username] — how alike', () => {
-	it('shows the cosine of the two vectors as a whole percent', async () => {
+	it('shows how alike two people are as a whole percent', async () => {
 		retrieveOneMock.mockImplementation(async (_e: unknown, id: string) => ({
 			id,
-			payload: user(),
+			payload: user({ em: EM }),
 			vector: { n: id === 'bob' ? [1, 0] : [1, 1] }
 		}));
 		const data = (await load(event('bob', 'me'))) as { alike: number | null };
-		expect(data.alike).toBe(71);
+		expect(data.alike).toBe(percent(Math.SQRT1_2));
 	});
 
 	it('shows nothing until both people have a vector, or to signed-out readers', async () => {

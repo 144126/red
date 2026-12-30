@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/svelte';
-import { writable } from 'svelte/store';
+import { writable, type Writable } from 'svelte/store';
+import { page } from '$app/stores';
 import type { Snippet } from 'svelte';
 
 vi.mock('$app/stores', () => ({
@@ -53,14 +54,14 @@ describe('bottom nav', () => {
 		render(Layout, { props: { data: { user: fakeUser }, children: () => '' } });
 		const links = screen.getAllByRole('link');
 		const labels = links.map((l) => l.textContent?.toLowerCase().trim());
-		expect(labels).toEqual(expect.arrayContaining(['talk', 'chats', 'rooms', 'find', 'me']));
+		expect(labels).toEqual(expect.arrayContaining(['people', 'talk', 'rooms', 'chats', 'me']));
 	});
 
 	it('renders nav without a sign-out button when signed out', () => {
 		render(Layout, { props: { data: { user: null }, children: () => '' } });
 		const links = screen.getAllByRole('link');
 		const labels = links.map((l) => l.textContent?.toLowerCase().trim());
-		expect(labels).toEqual(expect.arrayContaining(['talk', 'chats', 'rooms', 'find', 'me']));
+		expect(labels).toEqual(expect.arrayContaining(['people', 'talk', 'rooms', 'chats', 'me']));
 		expect(screen.queryByText(/sign out/)).toBeNull();
 	});
 
@@ -68,25 +69,23 @@ describe('bottom nav', () => {
 		render(Layout, { props: { data: { user: null, pin_on: true }, children: () => '' } });
 		const links = screen.queryAllByRole('link');
 		const navLabels = links.filter((l) =>
-			['talk', 'chats', 'rooms', 'find', 'me'].includes(l.textContent?.toLowerCase().trim() ?? '')
+			['people', 'talk', 'rooms', 'chats', 'me'].includes(l.textContent?.toLowerCase().trim() ?? '')
 		);
 		expect(navLabels.length).toBe(0);
 	});
 
-	it('puts the chatbot home and services first', () => {
+	it('puts people first', () => {
 		render(Layout, {
 			props: { data: { user: fakeUser }, children: (() => '') as unknown as Snippet }
 		});
 		const links = screen.getAllByRole('link').filter((l) => l.textContent?.toLowerCase().trim());
 		const navLinks = links.filter((l) =>
-			['red', 'services', 'talk', 'chats', 'rooms', 'find', 'me'].includes(
+			['people', 'ai', 'talk', 'chats', 'rooms', 'me'].includes(
 				l.textContent?.toLowerCase().trim() ?? ''
 			)
 		);
-		expect(navLinks[0]).toHaveTextContent('red');
-		expect(navLinks[0]).toHaveAttribute('href', '/');
-		expect(navLinks[1]).toHaveTextContent('services');
-		expect(navLinks[1]).toHaveAttribute('href', '/services');
+		expect(navLinks[0]).toHaveTextContent('people');
+		expect(navLinks[0]).toHaveAttribute('href', '/find');
 	});
 
 	it('logo links to the homepage', () => {
@@ -100,6 +99,7 @@ describe('bottom nav', () => {
 
 describe('device-account upgrade banner', () => {
 	it('shows the banner with a link-account anchor for a device-only user', () => {
+		(page as unknown as Writable<{ url: URL }>).set({ url: new URL('https://x/chats') });
 		render(Layout, {
 			props: {
 				data: { user: { ...fakeUser, is_device: true } },

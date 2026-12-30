@@ -1,72 +1,44 @@
 import { get_secret, DIM, ZV, type QEnv, type SecretVal } from './qdrant';
 
 const OPENROUTER = 'https://openrouter.ai/api/v1';
-const EMBED_MODEL = 'nvidia/nemotron-3.5-embed-8b:free';
+const EMBED_MODEL = '@cf/baai/bge-m3';
 const QUICK_MODEL = 'liquid/lfm-2.5-2.6b:free';
 
-// The 8B model returns 4096 numbers. Its first 2048, rescaled to length 1, rank as well as all
-// 4096 (bench/embed) and fit the collections' size, so nothing has to be rebuilt.
+// bge-m3 returns 1024 numbers. Zeros after them change no angle, so the collection keeps its
+// size and nothing has to be rebuilt.
+const SIZE = 1024;
 function fit(v: unknown): number[] | null {
-	if (!Array.isArray(v) || v.length < DIM) return null;
-	const c = (v as number[]).slice(0, DIM);
-	let n = 0;
-	for (const x of c) n += x * x;
-	n = Math.sqrt(n);
-	return n ? c.map((x) => x / n) : null;
+	if (!Array.isArray(v) || v.length !== SIZE) return null;
+	const n = Math.hypot(...(v as number[]));
+	return n ? [...(v as number[]).map((x) => x / n), ...new Array(DIM - SIZE).fill(0)] : null;
 }
 
 type Limiter = { limit(o: { key: string }): Promise<{ success: boolean }> };
 export type AiEnv = QEnv & {
+	AI?: { run(model: string, input: unknown): Promise<unknown> };
 	OPENROUTER?: SecretVal;
-	RL_OR_P?: Limiter;
-	RL_OR_Q?: Limiter;
 	RL_OR_QUICK?: Limiter;
 };
 
-// OpenRouter's free tier allows 20 requests a minute for the whole key, and apexlinks.org shares the
-// key. Each use spends its own slice (wrangler.jsonc ratelimits, same namespace ids in both
-// apps), so a burst of searches cannot starve the sweeper, and the reverse. No binding, no cap.
+// OpenRouter's free tier allows 20 requests a minute for the whole key, shared with
+// apexlinks.org, so its one use left here spends a slice. No binding, no cap.
 const slice = async (l?: Limiter) => !l || (await l.limit({ key: 'or' })).success;
 
-/** p = a document someone may find (profile, post, room), q = what a person typed to search */
-export type EmbedKind = 'p' | 'q';
-
-// nemotron is trained with these prefixes and OpenRouter does not add them
-const prefix = (kind: EmbedKind, text: string) =>
-	`${kind === 'q' ? 'query' : 'passage'}: ${text.trim().slice(0, 8000)}`;
-
 /**
- * One vector per text, in order. A text that could not be embedded comes back as ZV, so
- * callers keep their existing "all zeros means no vector" checks, also when this kind's slice
- * of the free tier is spent. Documents are batched by the sweeper in vectors.ts and only
- * search queries embed inline.
+ * One vector per text, in order, from Cloudflare Workers AI. A text that could not be embedded
+ * comes back as ZV, so callers keep their existing "all zeros means no vector" checks.
  */
-export async function embed_many(
-	env: AiEnv,
-	texts: string[],
-	kind: EmbedKind = 'p'
-): Promise<number[][]> {
-	const key = await get_secret(env.OPENROUTER);
+export async function embed_many(env: AiEnv, texts: string[]): Promise<number[][]> {
 	const out = texts.map(() => ZV);
-	const todo = texts.map((t, i) => [t, i] as const).filter(([t]) => t.trim());
-	if (!key || !todo.length || !(await slice(kind === 'q' ? env.RL_OR_Q : env.RL_OR_P)))
-		return out;
+	const todo = texts.map((t, i) => [t.trim().slice(0, 8000), i] as const).filter(([t]) => t);
+	if (!env.AI || !todo.length) return out;
 	try {
-		const r = await fetch(`${OPENROUTER}/embeddings`, {
-			method: 'POST',
-			headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-			body: JSON.stringify({ model: EMBED_MODEL, input: todo.map(([t]) => prefix(kind, t)) }),
-			signal: AbortSignal.timeout(15_000)
-		});
-		if (!r.ok) {
-			console.error('[EMBED]', r.status, (await r.text().catch(() => '')).slice(0, 200));
-			return out;
-		}
-		const j = (await r.json()) as { data?: { embedding?: unknown; index?: number }[] };
-		(j.data ?? []).forEach((d, n) => {
-			const v = fit(d.embedding);
-			const slot = todo[d.index ?? n]?.[1];
-			if (slot !== undefined && v) out[slot] = v;
+		const r = (await env.AI.run(EMBED_MODEL, { text: todo.map(([t]) => t) })) as {
+			data?: unknown[];
+		};
+		(r.data ?? []).forEach((raw, n) => {
+			const v = fit(raw);
+			if (v && todo[n]) out[todo[n][1]] = v;
 		});
 	} catch (e) {
 		console.error('[EMBED] failed', e);
@@ -74,8 +46,8 @@ export async function embed_many(
 	return out;
 }
 
-export async function embed(env: AiEnv, text: string, kind: EmbedKind = 'p'): Promise<number[]> {
-	return (await embed_many(env, [text], kind))[0];
+export async function embed(env: AiEnv, text: string): Promise<number[]> {
+	return (await embed_many(env, [text]))[0];
 }
 
 /**

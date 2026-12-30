@@ -29,6 +29,7 @@ export const load: LayoutServerLoad = async ({ locals, url, route }): Promise<Da
 		url.pathname.startsWith('/~') ||
 		url.pathname.startsWith('/@') ||
 		url.pathname.startsWith('/d/') ||
+		url.pathname.startsWith('/m/') ||
 		// the 308 shims for the old room urls, which a stranger may still be holding
 		url.pathname.startsWith('/rooms/') ||
 		url.pathname.startsWith('/groups/');

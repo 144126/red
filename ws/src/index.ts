@@ -3,6 +3,7 @@ import { online } from './online';
 import { get_secret, type SecretVal } from '../../src/lib/server/qdrant';
 import { parse_tod_pair, TodError, tod_http } from '../../src/lib/tod';
 import { parse_ttt_pair, ttt_http } from '../../src/lib/ttt';
+import { PING_HOUR } from '../../src/lib/alike';
 
 interface Env {
 	CHAT_HUB: DurableObjectNamespace;
@@ -112,6 +113,35 @@ const worker: ExportedHandler<Env> = {
 			return new Response('ok');
 		}
 
+		// the daily "someone like you joined". The words are fixed here too
+		if (url.pathname === '/notice/match' && request.method === 'POST') {
+			const secret = await get_secret(env.SECRET, env.DEV_SECRET);
+			const auth = request.headers.get('authorization');
+			if (!secret || auth !== `Bearer ${secret}`) return new Response('denied', { status: 403 });
+			const b = (await request.json().catch(() => null)) as {
+				uid?: unknown;
+				n?: unknown;
+				top?: unknown;
+			} | null;
+			const n = Number(b?.n);
+			const top = Number(b?.top);
+			if (typeof b?.uid !== 'string' || !(n >= 1) || !(top >= 1 && top <= 99))
+				return new Response('bad body', { status: 400 });
+			return env.CHAT_HUB.get(env.CHAT_HUB.idFromName(b.uid)).fetch(
+				new Request('https://dummy/push', {
+					method: 'POST',
+					body: JSON.stringify({
+						title: 'red',
+						body:
+							n === 1
+								? `someone new is ${top}% like you`
+								: `${n} new people are like you. the closest is ${top}%`,
+						url: '/find'
+					})
+				})
+			);
+		}
+
 		if (url.pathname === '/online' && request.method === 'POST') {
 			const secret = await get_secret(env.SECRET, env.DEV_SECRET);
 			const auth = request.headers.get('authorization');
@@ -186,15 +216,17 @@ const worker: ExportedHandler<Env> = {
 		if (!origin) return;
 		const secret = await get_secret(env.SECRET, env.DEV_SECRET);
 		if (!secret) return;
+		const now = new Date();
+		const jobs = ['dispatch-scheduled', 'vectors'];
+		if (now.getUTCHours() === PING_HOUR) jobs.push('daily');
 		await Promise.all(
-			['dispatch-scheduled', 'vectors'].map((job) =>
+			jobs.map((job) =>
 				fetch(`${origin}/api/cron/${job}`, {
 					method: 'POST',
 					headers: { authorization: `Bearer ${secret}` }
 				}).catch(() => {})
 			)
 		);
-		const now = new Date();
 		if (now.getUTCHours() === 0 && now.getUTCMinutes() === 0) {
 			await fetch(`${origin}/api/cron/snapshot`, {
 				method: 'POST',

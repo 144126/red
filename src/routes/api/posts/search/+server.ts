@@ -17,7 +17,7 @@ export const GET: RequestHandler = async ({ url, locals, platform }) => {
 	}
 	const q = url.searchParams.get('q')?.trim().slice(0, 300) ?? '';
 	if (!q) throw error(400, 'q');
-	const vec = await embed(env, q, 'q');
+	const vec = await embed(env, q);
 	if (!vec.some((x) => x !== 0)) return json({ why: 'search_down' }, { status: 503 });
 	return json({ posts: await search_posts(env, vec) });
 };

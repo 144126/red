@@ -324,7 +324,7 @@ describe('list_groups / search_groups', () => {
 		searchMock.mockResolvedValue([{ ...group(), score: 0.8 }]);
 		const r = await search_groups(ENV, 'pots');
 		expect(r[0].score).toBe(0.8);
-		expect(embedMock).toHaveBeenCalledWith(ENV, 'pots', 'q');
+		expect(embedMock).toHaveBeenCalledWith(ENV, 'pots');
 	});
 
 	it('falls back to listing when no embedder is configured', async () => {

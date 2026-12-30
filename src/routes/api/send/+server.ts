@@ -5,6 +5,8 @@ import { send_msg, send_group_msg, group_conv_id, preview_of, type Draft } from 
 import { get_group, is_member } from '$lib/server/group';
 import { save_scheduled, MIN_LEAD_MS } from '$lib/server/scheduled';
 import { guard } from '$lib/server/rl';
+import { get_user } from '$lib/server/user';
+import { ADULT } from '$lib/alike';
 import { hub_conv } from '$lib/server/hub_client';
 import { ensure_device_session } from '$lib/server/device';
 import { remote_ok } from '$lib/stickers';
@@ -128,6 +130,9 @@ export const POST: RequestHandler = async ({
 	}
 
 	if (!to) throw error(400, 'to or group required');
+	const [mine, theirs] = await Promise.all([get_user(env, me.id), get_user(env, to)]);
+	if (mine?.nx?.includes(to) || theirs?.nx?.includes(me.id) || (mine?.ag ?? ADULT) < ADULT)
+		throw error(403, 'cannot message this person');
 	const m = await send_msg(env, me.id, to, draft).catch((e) => {
 		console.error('[SEND] not_stored', e);
 		throw error(503, 'not_stored');

@@ -24,11 +24,18 @@ Global conventions live in `~/.agents/AGENTS.md`. This file holds only what is s
 
 Implement now: `docs/mlvc-calls.md`. Low-bitrate talking-head WebRTC in `src/lib/call.ts` (AV1>VP9>H264, 540p24, adaptive bitrate). Do **not** vendor microsoft/MLVC. No SFU, no Worker encoder. Since 2026-10-17 talk (`src/lib/components/Talk.svelte`, the homepage) offers video through the same CallMesh path, with the stranger's picture veiled until tapped.
 
+## People (2026-12-30)
+
+- `/` and `/find` are one screen: `Start.svelte` until someone has 3 words and an age of 18+, then `People.svelte`, a grid of circles sorted by how alike (`lib/alike.ts` holds the curve and the limits). No names in the grid. `/m/<username>` is the "how alike are we?" link.
+- Under 18 is refused on the server everywhere people meet: profile, people, search, send, talk lobby. Keep it that way when adding a route.
+- Pictures are 320px webp points in Qdrant (`s:'fc'`, `server/face.ts`), served at `/face/<id>`. R2 is off on this account, and wrangler refuses `r2_buckets` while it is: deploy with a copy of the config without that key.
+- `/api/cron/daily` rings once a day in the `PING_HOUR` utc hour, 12 people a minute, only when someone new is 55%+ alike.
+
 ## Like minds (2026-10-17)
 
 - Read `docs/like-minds.md` first; plans `plan/lm_*.plan.json`; marketing `docs/marketing.md`.
-- Models: `src/lib/server/or.ts` — `embed`/`embed_many` (nvidia/nemotron-3.5-embed-1b:free, 2048-d, named vector `n`) and `quick` (liquid/lfm-2.5-2.6b:free), secret `OPENROUTER`. Free tier: 20 req/min for the whole app.
-- Writers never embed inline: they stamp `es` (vectors.ts `stale()`); `/api/cron/vectors` (x2-ws cron) sweeps 8 a minute; `fresh_vector()` embeds on demand.
+- Models: `src/lib/server/or.ts` — `embed`/`embed_many` (Workers AI `@cf/baai/bge-m3`, 1024 numbers padded to 2048, named vector `n`) and `quick` (liquid/lfm-2.5-2.6b:free), secret `OPENROUTER`. Free tier: 20 req/min for the whole app.
+- Writers never embed inline: they stamp `es` (vectors.ts `stale()`); `/api/cron/vectors` (x2-ws cron) sweeps 32 a minute; `fresh_vector()` embeds on demand.
 - Description cap `ABOUT_MAX` in `src/lib/limits.ts`; edited only through `DescriptionBox.svelte` (2160 ms debounce).
 - Deploys are manual (`wrangler deploy`, app and `-c ws/wrangler.jsonc`) and need Ed; run `scripts/add-vector-n.mjs --apply` before the first deploy of the embedding switch.
 

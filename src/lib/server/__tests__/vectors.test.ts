@@ -25,6 +25,7 @@ vi.mock('../or', () => ({ embed_many: embedManyMock }));
 
 import { doc_text, fresh_vector, sweep } from '../vectors';
 import { ZV } from '../qdrant';
+import { EM } from '../model';
 
 const ENV = { QDRANT_URL: 'u', QDRANT_KEY: 'k' };
 const V1 = [0.1, 0.2];
@@ -38,9 +39,7 @@ beforeEach(() => {
 
 describe('doc_text', () => {
 	it('reads each kind of point the way it is searched', () => {
-		expect(doc_text({ s: 'u', a: 'i like boats', i: ['sailing'] })).toBe(
-			'about_user: i like boats | user_interests: sailing'
-		);
+		expect(doc_text({ s: 'u', a: 'i like boats', i: ['sailing'] })).toBe('sailing. i like boats');
 		expect(doc_text({ s: 'g', nm: 'Ceramics', ds: 'pots', tgs: ['clay'] })).toBe(
 			'group_name: Ceramics | group_about: pots | room_tags: clay'
 		);
@@ -61,11 +60,11 @@ describe('sweep', () => {
 			Promise.resolve({ id, payload: { es: id === 'a' ? 5 : 9 } })
 		);
 		expect(await sweep(ENV)).toBe(2);
-		expect(embedManyMock).toHaveBeenCalledWith(ENV, ['one', 'two'], 'p');
+		expect(embedManyMock).toHaveBeenCalledWith(ENV, ['one', 'two']);
 		expect(updateVectorsMock).toHaveBeenCalledTimes(2);
 		// b was edited again mid-embed (es 6 -> 9), so its flag stays for the next pass
-		expect(setPayloadMock).toHaveBeenCalledWith(ENV, 'a', { es: 0, em: 'n8' });
-		expect(setPayloadMock).toHaveBeenCalledWith(ENV, 'b', { em: 'n8' });
+		expect(setPayloadMock).toHaveBeenCalledWith(ENV, 'a', { es: 0, em: EM });
+		expect(setPayloadMock).toHaveBeenCalledWith(ENV, 'b', { em: EM });
 	});
 
 	it('re-embeds a point made by an older model, though its text did not change', async () => {
@@ -73,7 +72,7 @@ describe('sweep', () => {
 		embedManyMock.mockResolvedValue([V1]);
 		retrieveOneMock.mockResolvedValue({ id: 'a', payload: {} });
 		expect(await sweep(ENV)).toBe(1);
-		expect(setPayloadMock).toHaveBeenCalledWith(ENV, 'a', { es: 0, em: 'n8' });
+		expect(setPayloadMock).toHaveBeenCalledWith(ENV, 'a', { es: 0, em: EM });
 	});
 
 	it('leaves a point stale when the model is down', async () => {
@@ -90,7 +89,7 @@ describe('sweep', () => {
 		retrieveOneMock.mockResolvedValue({ id: 'u1', payload: { es: 5 } });
 		await sweep(ENV);
 		expect(dropMock).toHaveBeenCalledWith(ENV, 'u1');
-		expect(setPayloadMock).toHaveBeenCalledWith(ENV, 'u1', { es: 0, em: 'n8' });
+		expect(setPayloadMock).toHaveBeenCalledWith(ENV, 'u1', { es: 0, em: EM });
 	});
 
 	it('does nothing when nothing is stale', async () => {
@@ -105,7 +104,7 @@ describe('fresh_vector', () => {
 		retrieveOneMock.mockResolvedValue({
 			id: 'u1',
 			vector: { n: V1 },
-			payload: { s: 'u', a: 'x', em: 'n8' }
+			payload: { s: 'u', a: 'x', em: EM }
 		});
 		expect(await fresh_vector(ENV, 'u1')).toEqual(V1);
 		expect(embedManyMock).not.toHaveBeenCalled();
