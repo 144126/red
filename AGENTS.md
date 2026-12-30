@@ -28,7 +28,8 @@ Implement now: `docs/mlvc-calls.md`. Low-bitrate talking-head WebRTC in `src/lib
 
 - `/` and `/find` are one screen: `Start.svelte` until someone has 3 words and an age of 18+, then `People.svelte`, a grid of circles sorted by how alike (`lib/alike.ts` holds the curve and the limits). No names in the grid. `/m/<username>` is the "how alike are we?" link.
 - Under 18 is refused on the server everywhere people meet: profile, people, search, send, talk lobby. Keep it that way when adding a route.
-- Pictures are 320px webp points in Qdrant (`s:'fc'`, `server/face.ts`), served at `/face/<id>`. R2 is off on this account, and wrangler refuses `r2_buckets` while it is: deploy with a copy of the config without that key.
+- Pictures are 320px webp points in Qdrant (`s:'fc'`, `server/face.ts`), served at `/face/<id>`. R2 is off on this account, so photos and files sent in chats live in Workers KV (`server/kv_bucket.ts`), and the daily database backup to R2 is off too.
+- Shell: the android app's four tabs and row of places (`src/lib/nav.ts`), no top bar on phones and no menu. Everything else sits at the foot of `/me`. Never build while tests run: they share `.svelte-kit`, and the two halves of the site stop matching.
 - `/api/cron/daily` rings once a day in the `PING_HOUR` utc hour, 12 people a minute, only when someone new is 55%+ alike.
 
 ## Like minds (2026-10-17)

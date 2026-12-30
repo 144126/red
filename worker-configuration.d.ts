@@ -33,6 +33,7 @@ interface MediaBucket {
 
 interface Env {
 	MEDIA: MediaBucket;
+	MEDIA_KV?: KVNamespace;
 	SNAPSHOTS?: MediaBucket;
 	QDRANT_URL: string | SecretVal;
 	QDRANT_KEY: string | SecretVal;

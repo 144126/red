@@ -152,22 +152,10 @@
 		// via the same namespace id
 		{ "name": "RL_OR_QUICK", "namespace_id": "1011", "simple": { "limit": 4, "period": 60 } }
 	],
-	// chat image uploads; create once with: wrangler r2 bucket create x2-media
-	// `remote: true` keeps the Worker local in dev while proxying this binding to the real
-	// bucket — otherwise dev writes into Miniflare's on-disk emulation and nothing ever
-	// reaches x2-media. `wrangler dev` honors this automatically for any binding so marked;
-	// no extra CLI flag or script needed — `pnpm dev:full` (or `dev:ws`) already gets it.
-	// Plain `pnpm dev` (bare `vite dev`, no wrangler) never touches R2 at all, live or local.
-	// NOT verified end-to-end here: the CLOUDFLARE_API_TOKEN in this environment lacks R2
-	// read permission, so `wrangler r2 object get` couldn't confirm an upload actually lands
-	// in the real bucket. Config validated via `wrangler deploy --dry-run` (accepted with
-	// zero warnings) — `remote` is this wrangler version's schema-supported field name (see
-	// node_modules/wrangler/config-schema.json), not the older `experimental_remote`, which
-	// this binary (4.114.0) rejects outright with "Unexpected fields found in r2_buckets[0]".
-	"r2_buckets": [
-		{ "binding": "MEDIA", "bucket_name": "x2-media", "remote": true },
-		{ "binding": "SNAPSHOTS", "bucket_name": "x2-snapshots", "remote": true }
-	],
+	// photos and files sent in chats (src/lib/server/kv_bucket.ts). R2 is switched off on the account;
+	// when it is back, an "r2_buckets" entry bound as MEDIA takes over by itself, and one bound as
+	// SNAPSHOTS starts the daily backups again (buckets x2-media, x2-snapshots).
+	"kv_namespaces": [{ "binding": "MEDIA_KV", "id": "a1dda2314aa24e9ebb0be3f72beba1c5" }],
 	"routes": [
 		{ "pattern": "red9.me", "custom_domain": true }
 	],

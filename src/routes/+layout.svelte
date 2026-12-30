@@ -68,11 +68,19 @@
 	// hand the shell a page-level scrollbar
 	let fit = $derived(/^\/(chat\/[^/]+|@chat\/[^/]+|~[^/]+)$/.test(here));
 
+	// the page scrolls inside <main>, which the browser neither rewinds nor remembers by itself
+	let main = $state<HTMLElement>();
+	export const snapshot = {
+		capture: () => main?.scrollTop ?? 0,
+		restore: (y: number) => main?.scrollTo(0, y)
+	};
 	let inside = $state(false);
-	afterNavigate(({ from }) => {
+	afterNavigate(({ from, to, type }) => {
 		if (place) last = place;
 		if (!from) return;
 		inside = true;
+		if (type !== 'popstate' && !to?.url.hash && to?.url.pathname !== from.url.pathname)
+			main?.scrollTo(0, 0);
 		// reading a chat clears its count
 		if (data.user && /^\/(@?chat\/|~)/.test(from.url.pathname)) count();
 	});
@@ -147,9 +155,10 @@
 	{/if}
 
 	<main
+		bind:this={main}
 		class="min-h-0 flex-1 {fit
 			? 'overflow-hidden pb-[env(safe-area-inset-bottom)]'
-			: 'overflow-y-auto'}"
+			: 'overflow-x-hidden overflow-y-auto'}"
 	>
 		<div class="wrap {fit ? 'h-full' : `pb-6 ${root && (!place || front) ? 'pt-6' : 'pt-3'}`}">
 			{@render children()}
