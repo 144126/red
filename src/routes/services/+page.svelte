@@ -30,25 +30,8 @@
 	/>
 </svelte:head>
 
-<section class="mx-auto max-w-3xl space-y-8 py-4">
-	<header class="flex flex-wrap items-start justify-between gap-5">
-		<div class="space-y-3">
-			<h1 class="h1">services</h1>
-			<p class="max-w-prose leading-relaxed text-ink-soft">
-				find someone who can help. offer what you do.
-			</p>
-		</div>
-		{#if data.user}
-			<button class="{action} btn-amber" onclick={() => edit(null)}
-				><Plus size={16} /> offer a service</button
-			>
-		{:else}
-			<a class="{action} btn-amber" href={resolve('/login?next=%2Fservices')}
-				><Plus size={16} /> offer a service</a
-			>
-		{/if}
-	</header>
-
+<section class="mx-auto max-w-3xl space-y-5">
+	<h1 class="sr-only">services</h1>
 	<form method="GET" class="flex flex-wrap gap-3" role="search">
 		<label for="service-search" class="sr-only">find a service</label>
 		<input
@@ -63,6 +46,15 @@
 		<button class={action} type="submit"><Search size={16} /> search</button>
 		{#if data.q || data.c}<a class={action} href={resolve('/services')}>show all</a>{/if}
 	</form>
+	{#if data.user}
+		<button class="{action} btn-amber" onclick={() => edit(null)}
+			><Plus size={16} /> offer a service</button
+		>
+	{:else}
+		<a class="{action} btn-amber" href={resolve('/login?next=%2Fservices')}
+			><Plus size={16} /> offer a service</a
+		>
+	{/if}
 
 	{#if form?.e}<p class="rounded-xl border border-danger p-4 text-sm text-danger" role="alert">
 			{form.e}
@@ -158,13 +150,10 @@
 				<li class="card space-y-4 p-6">
 					<div class="flex flex-wrap items-baseline justify-between gap-3">
 						<h2 class="min-w-0 break-words text-xl font-medium">{service.n}</h2>
-						{#if service.p}<span class="break-words text-ink-soft tabular-nums"
-								>{service.p}</span
+						{#if service.p}<span class="break-words text-ink-soft tabular-nums">{service.p}</span
 							>{/if}
 					</div>
-					<p
-						class="max-w-prose whitespace-pre-wrap break-words leading-relaxed text-ink-soft"
-					>
+					<p class="max-w-prose whitespace-pre-wrap break-words leading-relaxed text-ink-soft">
 						{service.a}
 					</p>
 					<div class="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">

@@ -10,7 +10,7 @@ describe('/board', () => {
 
 	it('leads with the composer and shows the newest posts', () => {
 		render(Page, { props: { data: { posts: [post] } } });
-		expect(screen.getByPlaceholderText(/anything, to everyone/)).toBeInTheDocument();
+		expect(screen.getByPlaceholderText(/on your mind/)).toBeInTheDocument();
 		expect(screen.getByText('first blood')).toBeInTheDocument();
 		expect(screen.getByText(/2 replies/)).toBeInTheDocument();
 		expect(screen.getByRole('link', { name: /first blood/ })).toHaveAttribute('href', '/p/p1');
@@ -25,7 +25,7 @@ describe('/board', () => {
 		const fetchMock = vi.fn(async () => Response.json({ p: post }));
 		vi.stubGlobal('fetch', fetchMock);
 		render(Page, { props: { data: { posts: [] } } });
-		await fireEvent.input(screen.getByPlaceholderText(/anything, to everyone/), {
+		await fireEvent.input(screen.getByPlaceholderText(/on your mind/), {
 			target: { value: 'hello board' }
 		});
 		await fireEvent.click(screen.getByRole('button', { name: 'post' }));
@@ -42,7 +42,7 @@ describe('/board', () => {
 			vi.fn(async () => new Response('no', { status: 429 }))
 		);
 		render(Page, { props: { data: { posts: [] } } });
-		await fireEvent.input(screen.getByPlaceholderText(/anything, to everyone/), {
+		await fireEvent.input(screen.getByPlaceholderText(/on your mind/), {
 			target: { value: 'hello board' }
 		});
 		await fireEvent.click(screen.getByRole('button', { name: 'post' }));
@@ -54,7 +54,7 @@ describe('/board', () => {
 		vi.stubGlobal('fetch', fetchMock);
 		render(Page, { props: { data: { posts: [], user: { username: 'ada' } } } });
 		expect(screen.getByRole('button', { name: 'anonymous' })).toBeInTheDocument();
-		await fireEvent.input(screen.getByPlaceholderText(/anything, to everyone/), {
+		await fireEvent.input(screen.getByPlaceholderText(/on your mind/), {
 			target: { value: 'hello' }
 		});
 		await fireEvent.click(screen.getByRole('button', { name: 'post' }));
@@ -93,7 +93,7 @@ describe('/board', () => {
 		render(Page, { props: { data: { posts: [post] } } });
 		await fireEvent.click(screen.getByRole('button', { name: 'posts like me' }));
 		await vi.waitFor(() =>
-			expect(screen.getByRole('link', { name: /tell red who you are first/ })).toHaveAttribute(
+			expect(screen.getByRole('link', { name: /tell red a bit about yourself first/ })).toHaveAttribute(
 				'href',
 				'/'
 			)

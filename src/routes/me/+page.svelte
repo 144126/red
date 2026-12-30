@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { invalidateAll } from '$app/navigation';
+	import { goto, invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import type { User } from '$lib/types';
 	import { profile_url } from '$lib/links';
@@ -12,6 +12,8 @@
 	import { phone_length_error } from '$lib/phone';
 	import { detect_location } from '$lib/geo-client';
 	import Interests from '$lib/components/Interests.svelte';
+	import Feedback from '$lib/components/Feedback.svelte';
+	import { Bot, LockKeyhole, LogOut, MessageSquare, Newspaper } from '@lucide/svelte';
 	let { data } = $props();
 	// svelte-ignore state_referenced_locally
 	let hidden = $state(data.hidden);
@@ -172,6 +174,13 @@
 		const t = setTimeout(save, 2160);
 		return () => clearTimeout(t);
 	});
+
+	const row = 'flex min-h-12 items-center gap-3 text-[14px] text-ink-soft hover:text-ink';
+
+	async function sign_out() {
+		await fetch('/logout', { method: 'POST' });
+		goto('/login', { invalidateAll: true });
+	}
 
 	async function save() {
 		saved = false;
@@ -395,4 +404,12 @@
 			</form>
 		</section>
 	{/if}
+
+	<div class="mt-8 flex flex-col">
+		<a class={row} href="/chatbot"><Bot size={17} />talk to the ai</a>
+		<Feedback class={row}><MessageSquare size={17} />feedback</Feedback>
+		<a class={row} href="/blog"><Newspaper size={17} />blog</a>
+		<a class={row} href="/privacy"><LockKeyhole size={17} />privacy</a>
+		<button class={row} onclick={sign_out}><LogOut size={17} />sign out</button>
+	</div>
 </section>

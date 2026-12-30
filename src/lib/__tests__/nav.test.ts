@@ -1,58 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { BAR, NAV, bar_items, is_active, rank, search } from '$lib/nav';
+import { PLACES, TABS, place_of, up } from '$lib/nav';
 
-describe('nav registry', () => {
-	it('has no duplicate hrefs and gives every door a line to search', () => {
-		expect(new Set(NAV.map((i) => i.href)).size).toBe(NAV.length);
-		for (const i of NAV) expect(i.line.length).toBeGreaterThan(0);
+describe('nav', () => {
+	it('has four tabs, people first', () => {
+		expect(TABS.map((t) => t.name)).toEqual(['people', 'talk', 'chats', 'me']);
 	});
 
-	it('resolves every bar href against the registry', () => {
-		expect(bar_items().map((i) => i.href)).toEqual(BAR);
-	});
-});
-
-describe('is_active', () => {
-	const chats = NAV.find((i) => i.href === '/chats')!;
-	const people = NAV.find((i) => i.href === '/find')!;
-
-	it('matches a section by prefix so a child page keeps the parent lit', () => {
-		expect(is_active(chats, '/chats')).toBe(true);
-		expect(is_active(chats, '/chats/abc')).toBe(true);
-		expect(is_active(chats, '/board')).toBe(false);
+	it('knows a place from any other page, and people by both addresses', () => {
+		for (const [href] of PLACES) expect(place_of(href)).toBe(href);
+		expect(place_of('/find')).toBe('/');
+		expect(place_of('/chats')).toBeUndefined();
+		expect(place_of('/p/x')).toBeUndefined();
 	});
 
-	it('matches an exact item only on itself', () => {
-		expect(is_active(people, '/find')).toBe(true);
-		expect(is_active(people, '/find/x')).toBe(false);
-	});
-});
-
-describe('search', () => {
-	it('is everything, in registry order, when the query is empty', () => {
-		expect(search('')).toEqual(NAV);
-	});
-
-	it('puts a label prefix above a keyword or body hit', () => {
-		expect(search('bo')[0].href).toBe('/board');
-		expect(search('cha')[0].href).toBe('/chats');
-	});
-
-	it('finds a page by what it does, not only by its name', () => {
-		expect(search('stickers').map((i) => i.href)).toContain('/chats');
-		expect(search('gemini').map((i) => i.href)).toContain('/chatbot');
-		expect(search('profile').map((i) => i.href)).toContain('/me');
-	});
-
-	it('returns nothing for a miss rather than the whole list', () => {
-		expect(search('zzzz')).toEqual([]);
-	});
-
-	it('ranks prefix 0, keyword 1 and body text last', () => {
-		const chats = NAV.find((i) => i.href === '/chats')!;
-		expect(rank(chats, 'chat')).toBe(0);
-		expect(rank(chats, 'inbox')).toBe(1);
-		expect(rank(chats, 'view-once')).toBe(4);
-		expect(rank(chats, 'nope')).toBeNull();
+	it('sends a page without a tab to the one above it', () => {
+		expect(up('/p/x')).toBe('/board');
+		expect(up('/blog/x')).toBe('/blog');
+		expect(up('/blog')).toBe('/');
+		expect(up('/privacy')).toBe('/');
 	});
 });

@@ -1,13 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/svelte';
+import { cleanup, render, screen } from '@testing-library/svelte';
 import { writable, type Writable } from 'svelte/store';
 import { page } from '$app/stores';
 import type { Snippet } from 'svelte';
 
 vi.mock('$app/stores', () => ({
-	page: writable({ url: new URL('https://x/find') })
+	page: writable({ url: new URL('https://x/find'), data: {} })
 }));
-vi.mock('$app/navigation', () => ({ goto: vi.fn() }));
+vi.mock('$app/navigation', () => ({ afterNavigate: vi.fn() }));
 
 const { devEnv, registerMock } = vi.hoisted(() => ({
 	devEnv: { value: true },
@@ -49,64 +49,72 @@ describe('service worker registration', () => {
 	});
 });
 
-describe('bottom nav', () => {
-	it('renders every destination for a signed-in user', () => {
-		render(Layout, { props: { data: { user: fakeUser }, children: () => '' } });
-		const links = screen.getAllByRole('link');
-		const labels = links.map((l) => l.textContent?.toLowerCase().trim());
-		expect(labels).toEqual(expect.arrayContaining(['people', 'talk', 'rooms', 'chats', 'me']));
+const at = (path: string, data: object = {}) =>
+	(page as unknown as Writable<object>).set({ url: new URL(`https://x${path}`), data });
+const show = (data: object) =>
+	render(Layout, { props: { data, children: (() => '') as unknown as Snippet } });
+const names = (nav: string) => {
+	const el = screen.queryByRole('navigation', { name: nav });
+	return el && [...el.querySelectorAll('a')].map((l) => l.textContent?.trim());
+};
+
+describe('shell', () => {
+	beforeEach(() => at('/find'));
+
+	it('has four tabs, with or without an account', () => {
+		show({ user: fakeUser });
+		expect(names('tabs')).toEqual(['people', 'talk', 'chats', 'me']);
+		cleanup();
+		show({ user: null });
+		expect(names('tabs')).toEqual(['people', 'talk', 'chats', 'me']);
 	});
 
-	it('renders nav without a sign-out button when signed out', () => {
-		render(Layout, { props: { data: { user: null }, children: () => '' } });
-		const links = screen.getAllByRole('link');
-		const labels = links.map((l) => l.textContent?.toLowerCase().trim());
-		expect(labels).toEqual(expect.arrayContaining(['people', 'talk', 'rooms', 'chats', 'me']));
-		expect(screen.queryByText(/sign out/)).toBeNull();
+	it('names the four places on each of them, and lights the one that is open', () => {
+		at('/board');
+		show({ user: fakeUser });
+		expect(names('places')).toEqual(['people', 'rooms', 'board', 'services']);
+		expect(
+			screen.getByRole('navigation', { name: 'places' }).querySelector('[aria-current]')
+		).toHaveTextContent('board');
 	});
 
-	it('renders no nav at all on the lock screen', () => {
-		render(Layout, { props: { data: { user: null, pin_on: true }, children: () => '' } });
-		const links = screen.queryAllByRole('link');
-		const navLabels = links.filter((l) =>
-			['people', 'talk', 'rooms', 'chats', 'me'].includes(l.textContent?.toLowerCase().trim() ?? '')
-		);
-		expect(navLabels.length).toBe(0);
+	it('keeps the front door to its one question', () => {
+		at('/', { ready: false });
+		show({ user: null });
+		expect(names('places')).toBeNull();
+		expect(screen.getByRole('link', { name: 'rooms' })).toHaveAttribute('href', '/rooms');
 	});
 
-	it('puts people first', () => {
-		render(Layout, {
-			props: { data: { user: fakeUser }, children: (() => '') as unknown as Snippet }
-		});
-		const links = screen.getAllByRole('link').filter((l) => l.textContent?.toLowerCase().trim());
-		const navLinks = links.filter((l) =>
-			['people', 'ai', 'talk', 'chats', 'rooms', 'me'].includes(
-				l.textContent?.toLowerCase().trim() ?? ''
-			)
-		);
-		expect(navLinks[0]).toHaveTextContent('people');
-		expect(navLinks[0]).toHaveAttribute('href', '/find');
+	it('gives a page without a tab a way back and nothing else', () => {
+		at('/p/x');
+		show({ user: fakeUser });
+		expect(names('tabs')).toBeNull();
+		expect(screen.getByRole('link', { name: 'back' })).toHaveAttribute('href', '/board');
 	});
 
-	it('logo links to the homepage', () => {
-		render(Layout, {
-			props: { data: { user: fakeUser }, children: (() => '') as unknown as Snippet }
-		});
-		const logo = screen.getByRole('link', { name: 'red home' });
-		expect(logo).toHaveAttribute('href', '/');
+	it('leaves a conversation the whole screen', () => {
+		at('/chat/abc');
+		show({ user: fakeUser });
+		expect(names('tabs')).toBeNull();
+		expect(screen.queryByRole('link', { name: 'back' })).toBeNull();
+	});
+
+	it('shows nothing at all on the lock screen', () => {
+		show({ user: null, pin_on: true });
+		expect(screen.queryAllByRole('link')).toEqual([]);
 	});
 });
 
 describe('device-account upgrade banner', () => {
 	it('shows the banner with a link-account anchor for a device-only user', () => {
-		(page as unknown as Writable<{ url: URL }>).set({ url: new URL('https://x/chats') });
+		at('/chats');
 		render(Layout, {
 			props: {
 				data: { user: { ...fakeUser, is_device: true } },
 				children: (() => '') as unknown as Snippet
 			}
 		});
-		expect(screen.getByText(/chatting without an account/)).toBeInTheDocument();
+		expect(screen.getByText(/live only on this device/)).toBeInTheDocument();
 		const link = screen.getByRole('link', { name: 'link account' });
 		expect(link).toHaveAttribute('href', '/me#link-account');
 	});
@@ -115,13 +123,13 @@ describe('device-account upgrade banner', () => {
 		render(Layout, {
 			props: { data: { user: fakeUser }, children: (() => '') as unknown as Snippet }
 		});
-		expect(screen.queryByText(/chatting without an account/)).toBeNull();
+		expect(screen.queryByText(/live only on this device/)).toBeNull();
 	});
 
 	it('hides the banner when signed out', () => {
 		render(Layout, {
 			props: { data: { user: null }, children: (() => '') as unknown as Snippet }
 		});
-		expect(screen.queryByText(/chatting without an account/)).toBeNull();
+		expect(screen.queryByText(/live only on this device/)).toBeNull();
 	});
 });

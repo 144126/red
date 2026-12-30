@@ -82,8 +82,7 @@
 </svelte:head>
 
 <div class="mx-auto w-full max-w-[640px]">
-	<p class="eyebrow mb-1">the board</p>
-	<h1 class="h1 mb-5">say what’s on your mind.</h1>
+	<h1 class="sr-only">say what’s on your mind</h1>
 
 	<form
 		onsubmit={(e) => {
@@ -96,7 +95,7 @@
 				class="w-full resize-none bg-transparent text-[15px] leading-relaxed text-ink outline-none placeholder:text-mute"
 				rows="3"
 				maxlength={1000}
-				placeholder="write something…"
+				placeholder="say what’s on your mind…"
 				bind:value={x}></textarea>
 			<div class="mt-2 flex items-center justify-between">
 				<button
@@ -138,8 +137,8 @@
 
 	{#if note === 'no_profile'}
 		<p class="mt-10 text-center text-[13px] text-mute">
-			<a class="text-accent" href="/">tell red a bit about yourself first</a> so it can find posts
-			like yours.
+			<a class="text-accent" href="/">tell red a bit about yourself first</a> so it can find posts like
+			yours.
 		</p>
 	{:else if note === 'down'}
 		<p class="mt-10 text-center text-[13px] text-mute">
@@ -147,7 +146,9 @@
 		</p>
 	{:else if shown.length === 0}
 		<p class="mt-10 text-center text-[13px] text-mute">
-			{found ? 'nothing like that yet — want to post it?' : 'nothing here yet — be the first to post.'}
+			{found
+				? 'nothing like that yet — want to post it?'
+				: 'nothing here yet — be the first to post.'}
 		</p>
 	{/if}
 

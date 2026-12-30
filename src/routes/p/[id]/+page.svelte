@@ -42,7 +42,11 @@
 </svelte:head>
 
 <div class="mx-auto w-full max-w-[640px]">
-	<a href="/board" class="eyebrow inline-block transition-colors hover:text-ink">← the board</a>
+	<a
+		href="/board"
+		class="hidden text-[13px] text-mute transition-colors hover:text-ink sm:inline-block"
+		>← the board</a
+	>
 
 	<div class="card mt-3">
 		<p class="whitespace-pre-wrap break-words text-[16px] leading-relaxed text-ink">

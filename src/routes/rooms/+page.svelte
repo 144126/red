@@ -118,26 +118,23 @@
 </svelte:head>
 
 <section class="mb-8">
-	<div class="eyebrow">your rooms</div>
-	<h1 class="display mt-2 mb-5 text-[clamp(24px,4vw,34px)] leading-[0.98]">
-		find a <em class="not-italic text-accent">room</em><br />or start one.
-	</h1>
+	<h1 class="sr-only">find a room or start one</h1>
 
-	<div class="flex flex-col gap-3 sm:flex-row">
+	<div class="flex gap-2">
 		<div class="relative min-w-0 flex-1">
 			<Search
 				size={15}
 				class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-faint"
 			/>
 			<input
-				class="w-full py-2.5 pr-3 pl-9 text-[13px]"
+				class="h-11 w-full py-2.5 pr-3 pl-9 text-[13px]"
 				placeholder="search rooms by what they're about…"
 				bind:value={q}
 				onkeydown={(e) => e.key === 'Enter' && search()}
 			/>
 		</div>
 		<button
-			class="btn btn-amber flex items-center justify-center"
+			class="btn btn-amber h-11 w-11 !px-0"
 			onclick={search}
 			disabled={searching}
 			aria-label="search rooms"
@@ -146,7 +143,7 @@
 			<Search size={15} />
 		</button>
 		<button
-			class="btn btn-icon relative"
+			class="btn relative h-11 w-11 !px-0"
 			onclick={() => (filtersOpen = true)}
 			aria-label="room filters"
 			title="location filters"
@@ -301,6 +298,8 @@
 			{/each}
 		</ul>
 	{:else}
-		<p class="mt-4 text-[13px] text-faint">you haven’t joined any rooms yet. search above or start one.</p>
+		<p class="mt-4 text-[13px] text-faint">
+			you haven’t joined any rooms yet. search above or start one.
+		</p>
 	{/if}
 </section>
