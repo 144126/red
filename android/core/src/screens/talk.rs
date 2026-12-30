@@ -785,6 +785,10 @@ impl Page for Talk {
             .label(match (dm, video) { (true, false) => "voice call", (true, true) => "video call", (false, false) => "join the call", _ => "join with video" })
             .tap(on(move |p: &mut Talk, a| call::begin(a, p.room, p.id.clone(), p.name.clone(), p.g["members"].clone(), p.names.clone(), p.online, video)));
         let idle = a.call.is_none();
+        if self.room && self.member() {
+            let turn = self.my_turn();
+            tools.push(div("btn btn-icon", [icon("dices", 15.0, if turn { "text-accent" } else { "" })]).label(if turn { "games, your turn" } else { "games" }).tap(on(|p: &mut Talk, _| p.seat.open ^= true)));
+        }
         if dm || self.member() {
             if idle {
                 tools.extend([ring(false), ring(true)]);
@@ -810,7 +814,7 @@ impl Page for Talk {
         if let Some(e) = a.call_err.as_ref().filter(|_| idle) {
             col.push(t("shrink-0 border-b border-line py-1.5 text-[11.5px] text-danger", e.clone()));
         }
-        if self.room && self.member() {
+        if self.room && self.member() && self.seat.open {
             col.insert(1, self.seat_bar());
         }
         if dm && self.tod.on {

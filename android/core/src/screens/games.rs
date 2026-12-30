@@ -35,6 +35,7 @@ pub struct Tod {
 }
 #[derive(Default)]
 pub struct Seat {
+    pub open: bool,
     v: Value,
     busy: bool,
     fault: &'static str,
@@ -841,6 +842,9 @@ impl Talk {
         if !x.is_empty() {
             self.seat_send(a, json!({ "k": "a", "x": x }));
         }
+    }
+    pub fn my_turn(&self) -> bool {
+        self.seat.v["s"]["t"] == *self.me
     }
     pub fn seat_bar(&self) -> Node {
         let k = &self.seat;

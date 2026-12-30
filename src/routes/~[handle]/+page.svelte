@@ -30,6 +30,7 @@
 		Send as SendIcon,
 		Phone,
 		Video,
+		Dices,
 		Smile,
 		Sticker
 	} from '@lucide/svelte';
@@ -56,6 +57,8 @@
 		if (mine) return untrack(() => seat.start());
 	});
 
+	let game_open = $state(false);
+	const my_turn = $derived(seat.holder);
 	let aboutOpen = $state(false);
 	let ename = $state(g.name);
 	let edesc = $state(g.description);
@@ -586,6 +589,17 @@
 			>
 		</button>
 		<div class="flex shrink-0 items-center gap-1.5">
+			{#if mine}
+				<button
+					class={['btn btn-icon', my_turn && 'text-accent']}
+					onclick={() => (game_open = !game_open)}
+					aria-label={my_turn ? 'games, your turn' : 'games'}
+					aria-expanded={game_open}
+					title="games"
+				>
+					<Dices size={15} />
+				</button>
+			{/if}
 			{#if mine && !inCall}
 				<button
 					class="btn btn-icon"
@@ -618,7 +632,7 @@
 		</div>
 	</header>
 
-	{#if mine}
+	{#if mine && game_open}
 		<SeatBar s={seat} {names} spicy={g.spicy === true} />
 	{/if}
 
